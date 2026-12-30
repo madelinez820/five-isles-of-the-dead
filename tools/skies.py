@@ -61,11 +61,10 @@ for w in WORLDS:
     out = np.clip(cv2.cvtColor(new, cv2.COLOR_LAB2BGR), 0, 1)
     if w['year'] == '1884': out[...] = out.mean(-1, keepdims=True)
     lin = np.where(out <= .04045, out / 12.92, ((out + .055) / 1.055) ** 2.4)           # display colours -> light
-    rng = np.random.default_rng(1); enc = np.sqrt(np.clip(lin, 0, 1)); cv2.imwrite(f"{OUT}/sky_{w['year']}.webp", np.clip(enc * 255 + rng.uniform(-.5, .5, enc.shape), 0, 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 93])
+    rng = np.random.default_rng(1); enc = np.sqrt(np.clip(lin, 0, 1)); cv2.imwrite(f"{OUT}/sky_{w['year']}.webp", np.clip(enc * 255 + rng.uniform(-.5, .5, enc.shape), 0, 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 101 if w['year'].startswith(('1880', '1884')) else 97])
     # nine numbers per colour: the sky above, and the same sky dimmed by the water below
     small = cv2.resize(lin, (256, 64), interpolation=cv2.INTER_AREA)[..., ::-1]; y, x = np.mgrid[0:64, 0:256]; e = np.radians(90 - (y + .5) / 64 * 90); a = (x + .5) / 256 * 2 * np.pi - np.pi
     d = np.stack([np.sin(a) * np.cos(e), np.sin(e), -np.cos(a) * np.cos(e)], -1).reshape(-1, 3); dw = (np.pi / 2 / 64) * (2 * np.pi / 256) * np.cos(e).ravel(); c = small.reshape(-1, 3)
     co = (sh(d) * dw[:, None]).T @ c + .22 * (sh(d * [1, -1, 1]) * dw[:, None]).T @ c
     sun = np.array(w['sun']) / np.linalg.norm(w['sun']); info.append(dict(year=w['year'], sh=co.round(5).tolist(), sun=sun.round(4).tolist(), sunCol=w['suncol'], sunK=w['sunk'], mean=c.mean(0).round(4).tolist(), low=small[-6:].reshape(-1, 3).mean(0).round(4).tolist()))
-    cv2.imwrite(f"{OUT}/../../../tmp/sky_{w['year']}.jpg", cv2.resize((out * 255).astype(np.uint8), (1500, 375)))
 json.dump(info, open(f'{OUT}/skies.json', 'w'), indent=1)
