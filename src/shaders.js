@@ -110,8 +110,8 @@ void main(){ vec2 u = vUv + uMove; float e = 1. / 512.; vec2 c = texture(uPrev, 
   float s = (texture(uPrev, u + vec2(e, 0)).r + texture(uPrev, u - vec2(e, 0)).r + texture(uPrev, u + vec2(0, e)).r + texture(uPrev, u - vec2(0, e)).r) * .25; float vel = c.g + (s - c.r) * 1.35; vel *= .9935; float h = (c.r + vel) * .9985;
   for (int i = 0; i < 6; i++) { float d = length(vUv - uDrop[i].xy) * 512. / uDrop[i].z; h += uDrop[i].w * (1. - d * d * .5) * exp(-d * d * .5); } vec2 b = smoothstep(vec2(0.), vec2(.04), vUv) * smoothstep(vec2(1.), vec2(.96), vUv); o = vec4(vec2(h, vel) * b.x * b.y, 0., 1.); }`
 
-export const doorVert = /* glsl */`out vec4 vC; void main(){ vC = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vC; }`
-export const doorFrag = /* glsl */`precision highp float; uniform sampler2D uView; uniform vec3 uFlat; uniform float uLive; in vec4 vC; out vec4 o; void main(){ vec2 u = vC.xy / vC.w * .5 + .5; o = vec4(uLive > .5 ? texture(uView, u).rgb : uFlat, 1.); }`
+export const doorVert = /* glsl */`out vec4 vC; out vec2 vQ; void main(){ vQ = uv; vC = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vC; }`
+export const doorFrag = /* glsl */`precision highp float; uniform sampler2D uView; uniform vec3 uFlat; uniform float uLive; in vec4 vC; in vec2 vQ; out vec4 o; void main(){ vec2 u = vC.xy / vC.w * .5 + .5; vec3 c = uLive > .5 ? texture(uView, u).rgb : uFlat; vec2 e = min(vQ, 1. - vQ); float deep = smoothstep(.0, .42, e.x) * smoothstep(.0, .5, 1. - vQ.y) ; c *= mix(1., mix(.1, .62, deep), smoothstep(5., 26., vC.w)); o = vec4(c, 1.); }`
 
 export const quadVert = /* glsl */`out vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`
 export const bloomFrag = /* glsl */`precision highp float; uniform sampler2D uT; uniform vec2 uStep; in vec2 vUv; out vec4 o; void main(){ vec3 s = vec3(0.); float w = 0.; for (int i = -6; i <= 6; i++){ float k = exp(-float(i * i) / 14.); s += min(texture(uT, vUv + uStep * float(i)).rgb, vec3(4.)) * k; w += k; } o = vec4(s / w, 1.); }`
