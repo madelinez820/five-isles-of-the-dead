@@ -47,11 +47,15 @@ void main(){ cut(vW); vec3 n = normalize(vN); vec3 way = max(vWay.xyz, 0.); way 
     float e = fbm(vec3(vW.xz * .9, 4.)) + .5 * fbm(vec3(vW.xz * 3.1, 9.)), pd = min(max(abs(vW.x + 1.) - 1.35, vW.z + 35.), min(max(abs(vW.z + 46.) - .95, vW.x + 1.), max(abs(vW.z + 37.4) - 1., max(-1. - vW.x, vW.x - 15.)))); trod = floorish * smoothstep(.62, .30, pd * .55 + e * .75);
     if (trod > .02) { tri(6., trod, 2.8, way, n); } tri(5., floorish * (1. - trod), 3.15, way, n); vec3 m = vMix.xyz * (1. - floorish); tri(0., m.x, 12.66, way, n); tri(1., m.y, 20., way, n); tri(2., m.z, 5.75, way, n);
     // close up, a second, smaller scan keeps the rock sharp
-    float near = smoothstep(16., 4., length(vW - uCam)) * (1. - floorish); if (near > .01) { vec3 c0 = C, d0 = D; float a0 = AO; C = D = vec3(0.); AO = 0.; tri(3., 1., 1.7, way, n); float l = dot(C, vec3(.33)); C = c0 * mix(1., clamp(l / .36, .4, 1.7), near * .7); D = d0 + D * near * .8; AO = a0 * mix(1., AO, near); } }
+    float near = mix(.55, 1., smoothstep(16., 4., length(vW - uCam))) * smoothstep(70., 40., length(vW - uCam)) * (1. - floorish); if (near > .01) { vec3 c0 = C, d0 = D; float a0 = AO; C = D = vec3(0.); AO = 0.; tri(3., 1., 1.7, way, n); float l = dot(C, vec3(.33)); C = c0 * mix(1., clamp(l / .36, .4, 1.7), near * .7); D = d0 + D * near * .8; AO = a0 * mix(1., AO, near); } }
   vec3 a = C * C; float l = dot(a, vec3(.3, .55, .15)); if (built < .5) { a *= pow(max(l, .012) / .17, -.38); l = dot(a, vec3(.3, .55, .15)); }
   if (built < .5 && floorish < .99) { // stains: water running down the rock for a thousand years
     a = mix(vec3(l), a, uRock.x) * uTint; float run = fbm(vec3(vW.x * .55, vW.y * .045, vW.z * .55)); float run2 = fbm(vec3(vW.x * .8 + 40., vW.y * .06, vW.z * .8)); float up = smoothstep(.75, .4, n.y);
     a = mix(a, uStainA * (.35 + 1.5 * l), uRock.y * smoothstep(.50, .66, run) * up); a = mix(a, uStainB * (.35 + 1.5 * l), uRock.z * smoothstep(.52, .64, run2) * up);
+    { // cracks: long joints down the face, shorter ones across it
+      vec3 q = vW * vec3(.55, .16, .55) + 1.1 * vec3(fbm(vW * .5), fbm(vW * .5 + 7.), fbm(vW * .5 + 19.)); vec3 q2 = vW * vec3(.13, .62, .13) + .9 * fbm(vW * .37 + 3.);
+      float w = fwidth(q.x) + fwidth(q.z) + .012, c1 = abs(vnoise(q * 1.3) - .5), c2 = abs(vnoise(q2 * 1.2 + 11.) - .5); float brk = smoothstep(.42, .62, fbm(vW * .8 + 31.));
+      float ck = max(smoothstep(w + .010, .0, c1), .8 * smoothstep(w + .008, .0, c2)) * brk * up; a *= 1. - .62 * ck; }
     float low = smoothstep(1.9 + run * 1.4, .3, vW.y); a = mix(a, vec3(.23, .19, .05) * (.4 + 1.8 * l), low * .55 * (1. - floorish)); a *= mix(1., .32, smoothstep(.55 + .3 * run2, .08, vW.y)); }
   else if (built > .5) { float dirt = fbm(vec3(vW.xz * 1.3, vW.y * .35)); a = plaster > .5 ? mix(vec3(.66, .64, .58), vec3(.66, .64, .58) * l * 11., .4) * mix(1., .45, smoothstep(.5, .75, dirt)) : a * .95 * mix(vec3(1.), uTint, .5) * mix(1., .5, smoothstep(.45, .75, dirt)); a *= mix(1., .3, smoothstep(.7 + .3 * dirt, .1, vW.y)); }
   else a *= mix(vec3(.62, .55, .47), vec3(1.05, 1.0, .92), trod);
@@ -93,13 +97,13 @@ export const skyFrag = LIGHT + /* glsl */`in vec3 vD; out vec4 o; void main(){ v
 export const waterVert = /* glsl */`out vec3 vW; void main(){ vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }`
 export const waterFrag = LIGHT + /* glsl */`
 uniform sampler2D uMirror, uRipple, uShore; uniform mat4 uMirrorM; uniform vec4 uRippleAt, uShoreAt; uniform float uHasMirror, uCalm, uMirrorGrey; in vec3 vW; out vec4 o;
-vec2 swell(vec2 p, float t){ vec2 g = vec2(0.); float a = 1., f = .23; for (int i = 0; i < 7; i++){ float an = float(i) * 2.399 + .6; vec2 d = vec2(cos(an), sin(an)); float ph = dot(p, d) * f + t * sqrt(f) * 1.35 + float(i) * 1.7; g += d * cos(ph + sin(dot(p, d.yx) * f * .61 + t * .2)) * a; a *= .84; f *= 1.72; } return g; }
+vec2 swell(vec2 p, float t){ vec2 g = vec2(0.); float a = 1., f = .23; for (int i = 0; i < 7; i++){ float an = float(i) * 2.399 + .6; vec2 d = vec2(cos(an), sin(an)); float ph = dot(p, d) * f + t * sqrt(f) * 1.35 + float(i) * 1.7; g += d * cos(ph + 1.7 * sin(dot(p, d.yx) * f * .61 + t * .2)) * a; a *= .78; f *= 1.72; } return g; }
 void main(){ if (dot(uClip.xyz, vW) < uClip.w) discard; vec3 toEye = uCam - vW; float dist = length(toEye); vec3 v = toEye / dist; vec2 p = vW.xz;
   float fade = 1. / (1. + dist * .018); vec2 g = swell(p, uTime) * .0052 * uCalm; float patchy = fbm(vec3(p * .045 + uTime * .01, 2.)); g *= mix(.35, 1.7, smoothstep(.35, .7, patchy));
   vec2 r = (p - uRippleAt.xy) / uRippleAt.z + .5; vec2 rg = vec2(0.); if (all(greaterThan(r, vec2(.02))) && all(lessThan(r, vec2(.98)))) { float e = 1. / 512.; rg = vec2(texture(uRipple, r + vec2(e, 0)).r - texture(uRipple, r - vec2(e, 0)).r, texture(uRipple, r + vec2(0, e)).r - texture(uRipple, r - vec2(0, e)).r) * 5.; vec2 ed = smoothstep(vec2(.02), vec2(.12), r) * smoothstep(vec2(.98), vec2(.88), r); rg *= ed.x * ed.y; }
   float shore = texture(uShore, (p - uShoreAt.xy) / uShoreAt.zw).r * 6.; vec3 n = normalize(vec3(-(g + rg).x, 1., -(g + rg).y)); float ndv = max(dot(n, v), 0.); float F = .028 + .972 * pow(1. - ndv, 5.); F = mix(F, 1., .34);
   vec3 refl; vec3 rd = reflect(-v, n); rd.y = abs(rd.y) + .002;
-  if (uHasMirror > .5) { vec4 m = uMirrorM * vec4(vW, 1.); vec2 u = m.xy / m.w; vec2 off = (g * vec2(1.0, 3.2) + rg * vec2(1.2, 1.8)) * mix(1., fade, .6); vec3 s = vec3(0.); float j = h12(gl_FragCoord.xy) - .5; for (int i = 0; i < 9; i++){ float k = (float(i) - 4. + j) / 4.; s += texture(uMirror, u + off + vec2(0., k * (.004 + .020 * (1. - fade)))).rgb; } refl = s / 9.; }
+  if (uHasMirror > .5) { vec4 m = uMirrorM * vec4(vW, 1.); vec2 u = m.xy / m.w; vec2 off = (g * vec2(.5, 3.6) * mix(.6, 1.25, vnoise(vec3(p * vec2(.5, 1.6), uTime * .12))) + rg * vec2(1.2, 1.8)) * mix(1., fade, .6); vec3 s = vec3(0.); float j = h12(gl_FragCoord.xy) - .5; for (int i = 0; i < 9; i++){ float k = (float(i) - 4. + j) / 4.; s += texture(uMirror, u + off + vec2(0., k * (.004 + .020 * (1. - fade)))).rgb; } refl = s / 9.; }
   else { refl = skyLod(rd, 2.); refl = plate(refl) * .75; }
   vec3 deep = irradiance(vec3(0, 1, 0)) * vec3(.012, .020, .024) + uSunCol * .004; deep = plate(deep);
   vec3 c = mix(deep, refl, F); float lap = vnoise(vec3(p * 1.7, uTime * .45)) ; float foam = smoothstep(.34 + .5 * lap, .05, shore) * smoothstep(.45, .75, vnoise(vec3(p * 13., uTime * .3))) * smoothstep(.4, .7, vnoise(vec3(p * 2.1, uTime * .2 + 5.))) + smoothstep(.012, .05, length(rg)) * .0; c += plate(irradiance(vec3(0, 1, 0)) * .10) * foam;
@@ -147,5 +151,5 @@ export const figFrag = LIGHT + /* glsl */`
 uniform sampler2D uMap, uNorm; uniform vec3 uTone; uniform float uCloth, uBump; in vec3 vW, vN; in vec2 vUv; out vec4 o;
 void main(){ cut(vW); vec3 t = texture(uMap, vUv).rgb; vec3 a = t * uTone; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
   if (uBump > 0.) { vec3 dp = dFdx(vW), dq = dFdy(vW); vec2 du = dFdx(vUv), dv = dFdy(vUv); vec3 T = dp * dv.y - dq * du.y, B = dq * du.x - dp * dv.x; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20)); vec2 m = (texture(uNorm, vUv).rg * 2. - 1.) * uBump; n = normalize(n + (T * m.x - B * m.y) * k * sign(du.x * dv.y - du.y * dv.x)); }
-  vec3 light = irradiance(n) * (.62 + .2 * n.y) * mix(1., .72, uCloth); float d = dot(n, uSunDir); light += uSunCol * (max(0., d) * mix(1., .62, uCloth) + uCloth * max(0., .35 + d * .4) * .14) * sunlit(vW, n, .002) + doorlight(vW, n); vec3 v = normalize(uCam - vW);
+  vec3 light = irradiance(n) * (.62 + .2 * n.y) * mix(1., .72, uCloth); float d = dot(n, uSunDir); light += uSunCol * (max(0., d) * mix(1., .40, uCloth) + uCloth * max(0., .35 + d * .4) * .14) * sunlit(vW, n, .002) + doorlight(vW, n); vec3 v = normalize(uCam - vW);
   light += uCloth * irradiance(vec3(0, 1, 0)) * pow(1. - max(dot(n, v), 0.), 3.) * .35; o = vec4(plate(air(a * light, vW)), 1.); }`
