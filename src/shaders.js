@@ -15,9 +15,10 @@ vec3 skyLod(vec3 d, float l){ vec3 c = textureLod(uSky, skyUv(normalize(d)), l).
 vec3 irradiance(vec3 n){ // open sky, for the fine normals only
   return uSh[0]*.282095 + (uSh[1]*n.y + uSh[2]*n.z + uSh[3]*n.x)*.325735 + (uSh[4]*n.x*n.y + uSh[5]*n.y*n.z + uSh[7]*n.x*n.z)*.273137 + uSh[6]*.078848*(3.*n.z*n.z-1.) + uSh[8]*.136569*(n.x*n.x-n.y*n.y); }
 vec3 skylight(vec4 a, vec4 b, float c){ return max(vec3(0.), uSh[0]*a.x + uSh[1]*a.y + uSh[2]*a.z + uSh[3]*a.w + uSh[4]*b.x + uSh[5]*b.y + uSh[6]*b.z + uSh[7]*b.w + uSh[8]*c); }
+uniform float uLite;
 float sunlit(vec3 w, vec3 n, float soft){
   vec4 s = uShadowM * vec4(w + n * .09, 1.); vec3 q = s.xyz * .5 + .5; if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return 1.;
-  float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.283, r = 0.; for (int i = 0; i < 18; i++){ float t = (float(i) + .5) / 18.; vec2 o = vec2(cos(a), sin(a)) * sqrt(t) * soft; a += 2.39996; r += smoothstep(-.0011, -.0003, texture(uShadow, q.xy + o).r - q.z); } return r / 18.; }
+  float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.283, r = 0.; int many = uLite > .5 ? 6 : 18; for (int i = 0; i < many; i++){ float t = (float(i) + .5) / float(many); vec2 o = vec2(cos(a), sin(a)) * sqrt(t) * soft; a += 2.39996; r += smoothstep(-.0011, -.0003, texture(uShadow, q.xy + o).r - q.z); } return r / float(many); }
 vec3 doorlight(vec3 w, vec3 n){ // the next painting's daylight, spilling out of its door
   vec3 s = vec3(0.); for (int i = 0; i < 3; i++){ vec3 d = uGlow[i].xyz - w; float l2 = dot(d, d); s += uGlowCol[i] * max(0., dot(n, d) / sqrt(l2)) * uGlow[i].w / (l2 + 2.5); } return s; }
 vec3 air(vec3 c, vec3 w){ float d = length(w - uCam); float f = 1. - exp(-d * uFogK * exp(-max(w.y, 0.) * .035)); return mix(c, uFogCol, f); }
@@ -48,7 +49,7 @@ void main(){ cut(vW); vec3 n = normalize(vN); vec3 way = max(vWay.xyz, 0.); way 
     float e = fbm(vec3(vW.xz * .9, 4.)) + .5 * fbm(vec3(vW.xz * 3.1, 9.)), pd = min(max(abs(vW.x + 1.) - 1.35, vW.z + 35.), min(max(abs(vW.z + 46.) - .95, vW.x + 1.), max(abs(vW.z + 37.4) - 1., max(-1. - vW.x, vW.x - 15.)))); trod = floorish * smoothstep(.62, .30, pd * .55 + e * .75);
     if (trod > .02) { tri(6., trod, 2.8, way, n); } tri(5., floorish * (1. - trod), 3.15, way, n); vec3 m = vMix.xyz * (1. - floorish); tri(0., m.x, 12.66, way, n); tri(1., m.y, 20., way, n); tri(2., m.z, 5.75, way, n);
     // close up, a second, smaller scan keeps the rock sharp
-    float near = mix(.55, 1., smoothstep(16., 4., length(vW - uCam))) * smoothstep(70., 40., length(vW - uCam)) * (1. - floorish); if (near > .01) { vec3 c0 = C, d0 = D; float a0 = AO; C = D = vec3(0.); AO = 0.; tri(3., 1., 1.7, way, n); float l = dot(C, vec3(.33)); C = c0 * mix(1., clamp(l / .36, .4, 1.7), near * .7); D = d0 + D * near * .8; AO = a0 * mix(1., AO, near); } }
+    float near = mix(.55, 1., smoothstep(16., 4., length(vW - uCam))) * smoothstep(70., 40., length(vW - uCam)) * (1. - floorish) * (1. - uLite); if (near > .01) { vec3 c0 = C, d0 = D; float a0 = AO; C = D = vec3(0.); AO = 0.; tri(3., 1., 1.7, way, n); float l = dot(C, vec3(.33)); C = c0 * mix(1., clamp(l / .36, .4, 1.7), near * .7); D = d0 + D * near * .8; AO = a0 * mix(1., AO, near); } }
   vec3 a = C * C; float l = dot(a, vec3(.3, .55, .15)); if (built < .5) { a *= pow(max(l, .012) / .17, -.16); l = dot(a, vec3(.3, .55, .15)); }
   if (built < .5 && floorish < .99) { // stains: water running down the rock for a thousand years
     a = mix(vec3(l), a, uRock.x) * uTint; vec3 wob = vW + 1.6 * (fbm(vW * .33) - .5) + .5 * (fbm(vW * 1.4 + 9.) - .5); float bite = (clamp(l / .16, .3, 2.) - 1.) * .07; float run = fbm(vec3(wob.x * .42, wob.y * .075, wob.z * .42)) + bite; float run2 = fbm(vec3(wob.x * .6 + 40., wob.y * .10, wob.z * .6)) - bite; float up = smoothstep(.75, .4, n.y);

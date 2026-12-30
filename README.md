@@ -2,8 +2,8 @@
 
 Walk across the black water into Arnold Böcklin's *Isle of the Dead*, where every tomb door opens on the same island as he painted it in another year.
 
-[![The shrouded figure in the boat turns towards you, with nothing inside the hood](screenshot.png)](recordings/demo/DEMOCLIP)
-**[▶ Watch the demo](recordings/demo/DEMOCLIP)** (DEMOLEN)
+[![The shrouded figure in the boat turns towards you, with nothing inside the hood](screenshot.png)](recordings/demo/through-the-door-into-the-lost-painting.mp4)
+**[▶ Watch the demo](recordings/demo/through-the-door-into-the-lost-painting.mp4)** (12 seconds)
 
 Böcklin painted this island five times between 1880 and 1886. The page opens on the 1883 painting. Click it and the brushstrokes come apart into a real place, seen from the spot he painted it from. Then you walk.
 
@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. You need a computer with a proper graphics card; the download is about 80 MB. Drag to look, click to walk, click a door to go through it. `W A S D` and the arrow keys work too, and Shift is faster.
+Open the address it prints. The first load is about 97 MB. A proper graphics card gives the full picture; a small built-in one gets a softer one. Drag to look, click to walk, click a door to go through it. `W A S D` and the arrow keys work too, and Shift is faster.
 
 ## How the hard part works
 
@@ -44,7 +44,7 @@ Open the address it prints. You need a computer with a proper graphics card; the
 
 - Nobody has listened to the music. It was transcribed from the score and played by sampled instruments, checked only by measurement. Some instruments are stand-ins, and it loops the opening 48 bars.
 - The recordings here have no sound.
-- It was only tested in Chrome on one Linux computer with a strong graphics card. Phones have not been tried.
+- It was only tested in Chrome on one Linux computer. On its big graphics card it holds 60 frames a second. On its small built-in one it drops to a softer picture by itself and runs at about 26. Phones and other browsers have not been tried.
 - The boat and the people cast no shadow on the island, and you can walk through the boat.
 - The stone beside the staircase has a ribbed look up close.
 - The island behind the painting is invented. Böcklin only ever showed the front.
@@ -72,4 +72,4 @@ Open the address it prints. You need a computer with a proper graphics card; the
 | Type | [Old Standard TT](https://fontsource.org/fonts/old-standard-tt) | OFL |
 | Code library | [three.js](https://threejs.org) | MIT |
 
-The finished island ships in `public/`. To rebuild it, download the Poly Haven assets above and run `tools/bake.sh`.
+The finished island ships in `public/`. To rebuild it, download the Poly Haven assets above, run `tools/bake.sh`, then `python tools/lod.py public/isle` for the lighter plants.
