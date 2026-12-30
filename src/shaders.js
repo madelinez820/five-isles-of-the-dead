@@ -126,6 +126,9 @@ float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33)
 float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
 void main(){ vec3 c = texture(uT, vUv).rgb; vec3 b = texture(uB, vUv).rgb; c = mix(c, b, .10) + max(b - .55, 0.) * .22;
   float ev = clamp(pow(.125 / exp(texture(uEye, vec2(.5)).r), .62), .86, 5.5); c *= mix(1., ev, uOpen);                 // eyes that get used to the dark
+  float lum = dot(c, vec3(.3, .55, .15));
+  float shade = exp(-lum * 16.);        // 1 in deep shade, 0 in the light
+  c *= 1. + mix(.0, 2.8, smoothstep(1.3, 2.4, ev)) * shade * uOpen;   // open the shade when most of the view is dark, leave the light alone
   c = c / (1. + max(c - .62, 0.) * .72);                                         // a soft shoulder, so skies keep the painter's colours
   c = pow(max(c, 0.), vec3(1. / 2.2)); c = mix(c, c * c * (3. - 2. * c), .55); c = mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.08);
   if (uPaintMix > 0.) { // the scan, seen through the same lens as the 3D camera, dissolving stroke by stroke
@@ -133,7 +136,7 @@ void main(){ vec3 c = texture(uT, vUv).rgb; vec3 b = texture(uB, vUv).rgb; c = m
     float stroke = n2(u * vec2(46., 150.) + n2(u * 9.) * 6.) * .5 + n2(u * vec2(190., 420.)) * .2 + dot(p, vec3(.3)) * .3; float k = smoothstep(-.12, .12, uPaintMix * 1.9 - .45 - stroke - (u.y < .25 ? -.22 + .0 : (u.y - .25) * -.18)); k = uPaintMix >= 1. ? 1. : k; c = mix(c, p, k * in_); }
   // grain changes twelve times a second, like film
   float g = (h(vUv * uRes + floor(uTime * 12.) * 7.31) - .5); float l = dot(c, vec3(.33)); 
-  c += g * uGrain * (1.2 - l);                                                       // more of it in the shadows
+  c += g * uGrain * (.35 + .9 * l * (2. - 1.6 * l));                              // most of it in the mid greys, as on paper
   vec2 v = vUv - .5; c *= 1. - dot(v, v) * .42 * (1. - uPaintMix); c = mix(c, vec3(.012, .014, .018), uDip); o = vec4(c * uFade, 1.); }`
 
 export const figVert = /* glsl */`
@@ -149,8 +152,8 @@ void main(){ vec3 objectNormal = normal; vec3 transformed = position; vUv = uv;
 #include <skinning_vertex>
   vec4 w = modelMatrix * vec4(transformed, 1.); vW = w.xyz; vN = mat3(modelMatrix) * objectNormal; gl_Position = projectionMatrix * viewMatrix * w; }`.replace(/#ifndef USE_UV[\s\S]*?#endif\n/, '')
 export const figFrag = LIGHT + /* glsl */`
-uniform sampler2D uMap, uNorm; uniform vec3 uTone; uniform float uCloth, uBump; in vec3 vW, vN; in vec2 vUv; out vec4 o;
-void main(){ cut(vW); vec3 t = texture(uMap, vUv).rgb; vec3 a = t * uTone; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+uniform sampler2D uMap, uNorm; uniform vec3 uTone; uniform float uCloth, uBump, uGhost, uFoot; in vec3 vW, vN; in vec2 vUv; out vec4 o;
+void main(){ if (uGhost > .5 && vW.y - uFoot < .02 + .55 * h12(gl_FragCoord.xy)) discard;  cut(vW); vec3 t = texture(uMap, vUv).rgb; vec3 a = t * uTone; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
   if (uBump > 0.) { vec3 dp = dFdx(vW), dq = dFdy(vW); vec2 du = dFdx(vUv), dv = dFdy(vUv); vec3 T = dp * dv.y - dq * du.y, B = dq * du.x - dp * dv.x; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20)); vec2 m = (texture(uNorm, vUv).rg * 2. - 1.) * uBump; n = normalize(n + (T * m.x - B * m.y) * k * sign(du.x * dv.y - du.y * dv.x)); }
   vec3 light = irradiance(n) * (.62 + .2 * n.y) * mix(1., .72, uCloth); float d = dot(n, uSunDir); light += uSunCol * (max(0., d) * mix(1., .40, uCloth) + uCloth * max(0., .35 + d * .4) * .14) * sunlit(vW, n, .002) + doorlight(vW, n); vec3 v = normalize(uCam - vW);
   light += uCloth * irradiance(vec3(0, 1, 0)) * pow(1. - max(dot(n, v), 0.), 3.) * .35; o = vec4(plate(air(a * light, vW)), 1.); }`

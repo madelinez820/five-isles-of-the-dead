@@ -126,7 +126,7 @@ function draw(dt) {
   wu.uMirror.value = mirror.texture; U.uCam.value.copy(cam.position); renderer.setRenderTarget(main); renderer.clear(); renderer.render(scene, cam);
   down.u.uT.value = main.texture; down.to(blA); for (let i = 0; i < 2; i++) { blur.u.uT.value = blA.texture; blur.u.uStep.value.set((1 + i) / blA.width, 0); blur.to(blB); blur.u.uT.value = blB.texture; blur.u.uStep.value.set(0, (1 + i) / blA.height); blur.to(blA); }
   lid.u.uT.value = blA.texture; lid.u.uWas.value = lidA.texture; lid.u.uK.value = eyeSnap ? 1 : 1 - Math.exp(-dt * 1.1); eyeSnap = false; lid.to(lidB); [lidA, lidB] = [lidB, lidA]; last.u.uEye.value = lidA.texture; last.u.uOpen.value = state === 'walk' ? Math.min(1, last.u.uOpen.value + dt * .5) : 0;
-  last.u.uT.value = main.texture; last.u.uB.value = blA.texture; last.u.uGrain.value = world.grey ? .11 : .035; last.u.uLens.value.set(lens.x, lens.y, lens.sx, lens.sy); last.u.uRes.value.set(W, H); last.to(null);
+  last.u.uT.value = main.texture; last.u.uB.value = blA.texture; last.u.uGrain.value = world.grey ? .085 : .022; last.u.uLens.value.set(lens.x, lens.y, lens.sx, lens.sy); last.u.uRes.value.set(W, H); last.to(null);
 }
 function crownsThin(k) { I.crowns.children.forEach(c => c.geometry.instanceCount = Math.floor(c.userData.all * k)); }
 
