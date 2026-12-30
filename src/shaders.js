@@ -17,7 +17,7 @@ vec3 irradiance(vec3 n){ // open sky, for the fine normals only
 vec3 skylight(vec4 a, vec4 b, float c){ return max(vec3(0.), uSh[0]*a.x + uSh[1]*a.y + uSh[2]*a.z + uSh[3]*a.w + uSh[4]*b.x + uSh[5]*b.y + uSh[6]*b.z + uSh[7]*b.w + uSh[8]*c); }
 float sunlit(vec3 w, vec3 n, float soft){
   vec4 s = uShadowM * vec4(w + n * .09, 1.); vec3 q = s.xyz * .5 + .5; if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return 1.;
-  float a = h12(gl_FragCoord.xy) * 6.283, r = 0.; for (int i = 0; i < 12; i++){ float t = (float(i) + .5) / 12.; vec2 o = vec2(cos(a), sin(a)) * sqrt(t) * soft; a += 2.39996; r += step(q.z - .0006, texture(uShadow, q.xy + o).r); } return r / 12.; }
+  float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.283, r = 0.; for (int i = 0; i < 18; i++){ float t = (float(i) + .5) / 18.; vec2 o = vec2(cos(a), sin(a)) * sqrt(t) * soft; a += 2.39996; r += smoothstep(-.0011, -.0003, texture(uShadow, q.xy + o).r - q.z); } return r / 18.; }
 vec3 doorlight(vec3 w, vec3 n){ // the next painting's daylight, spilling out of its door
   vec3 s = vec3(0.); for (int i = 0; i < 3; i++){ vec3 d = uGlow[i].xyz - w; float l2 = dot(d, d); s += uGlowCol[i] * max(0., dot(n, d) / sqrt(l2)) * uGlow[i].w / (l2 + 2.5); } return s; }
 vec3 air(vec3 c, vec3 w){ float d = length(w - uCam); float f = 1. - exp(-d * uFogK * exp(-max(w.y, 0.) * .035)); return mix(c, uFogCol, f); }

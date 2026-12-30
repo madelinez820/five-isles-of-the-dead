@@ -5,7 +5,7 @@ import { figVert, figFrag } from './shaders.js';
 export async function loadFigures(I, me, self, drops) {
   const L = new GLTFLoader(), base = import.meta.env.BASE_URL + 'figures/', load = n => L.loadAsync(base + n + '.glb').catch(() => ({ scene: new THREE.Group(), animations: [] })); const [fig, boat, rower] = await Promise.all(['figure', 'boat', 'rower'].map(load));
   const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
-  const TONE = { white_linen: 1.0, pall_linen: .74, garland: .7, worn_cloth: 2.2, skin: 1.7 };  // measured against his whites
+  const TONE = { white_linen: 1.0, pall_linen: .74, garland: .7, worn_cloth: 3.4, skin: 2.3 };  // measured against his whites
   const dress = (root, lift) => root.traverse(o => { if (!o.isMesh) return; const m = o.material; if (m.map) m.map.anisotropy = 8; o.material = I.mat(figVert, figFrag, { uMap: { value: m.map || white }, uTone: { value: new THREE.Color().setScalar(TONE[m.name] || 1) }, uCloth: { value: lift }, uNorm: { value: m.normalMap || white }, uBump: { value: m.normalMap ? 1 : 0 }, uOcc: { value: m.aoMap || white }, uGhost: { value: 0 }, uFoot: { value: 0 } }, { side: THREE.DoubleSide, vertexColors: !!o.geometry.attributes.color }); o.frustumCulled = false; o.userData.noShadow = true; });
   dress(fig.scene, 1); dress(boat.scene, 0); dress(rower.scene, .3);
   const g = new THREE.Group(), stand = fig.scene.clone(true); g.add(boat.scene, rower.scene, stand); I.scene.add(g); const at = boat.scene.getObjectByName('stand'), seat = boat.scene.getObjectByName('seat'); stand.position.set(0, .026, -.2); if (at) at.getWorldPosition(stand.position); 
