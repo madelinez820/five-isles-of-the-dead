@@ -1,0 +1,22 @@
+@import '@fontsource/old-standard-tt/400.css';
+@import '@fontsource/old-standard-tt/400-italic.css';
+* { margin: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #0b0c0f; overflow: hidden; overscroll-behavior: none; }
+body { font: 400 20px/1.35 'Old Standard TT', 'Times New Roman', serif; color: #e9e4da; -webkit-font-smoothing: antialiased; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: grab; touch-action: none; }
+canvas.drag { cursor: grabbing; }
+/* one line of type under the picture, the way prints of it were captioned */
+#caption, #hint { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; text-shadow: 0 0 14px #0009, 0 1px 3px #000a; opacity: 0; transition: opacity 1.6s; padding: 0 28px; text-wrap: balance; }
+#caption { bottom: max(56px, env(safe-area-inset-bottom)); }
+#caption.on, #hint.on { opacity: 1; }
+#title { font-size: 30px; line-height: 1.15; }
+#line { font-style: italic; }
+#hint { bottom: max(56px, env(safe-area-inset-bottom)); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-shadow: 0 0 14px #0009, 0 1px 3px #000a; }
+#enter { position: fixed; left: 50%; bottom: max(132px, 15vh); transform: translateX(-50%); font-size: 34px; padding: 8px 22px; transition: opacity .8s; }
+#enterText { border-bottom: 1px solid #e9e4da99; padding-bottom: 2px; }
+#enter:hover #enterText, #enter:focus-visible #enterText { border-bottom-color: #fff; color: #fff; }
+#enter:disabled { cursor: default; font-size: 22px; } #enter:disabled #enterText { border: 0; }
+#enter.gone { opacity: 0; pointer-events: none; }
+#sound { position: fixed; top: 18px; right: 22px; font-size: 17px; opacity: .7; } #sound:hover, #sound:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+:focus-visible { outline: 1px solid #e9e4da; outline-offset: 4px; } canvas:focus-visible { outline: none; }
