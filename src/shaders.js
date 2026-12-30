@@ -102,8 +102,8 @@ void main(){ if (dot(uClip.xyz, vW) < uClip.w) discard; vec3 toEye = uCam - vW; 
   if (uHasMirror > .5) { vec4 m = uMirrorM * vec4(vW, 1.); vec2 u = m.xy / m.w; vec2 off = (g * vec2(1.0, 3.2) + rg * vec2(1.2, 1.8)) * mix(1., fade, .6); vec3 s = vec3(0.); float j = h12(gl_FragCoord.xy) - .5; for (int i = 0; i < 9; i++){ float k = (float(i) - 4. + j) / 4.; s += texture(uMirror, u + off + vec2(0., k * (.004 + .020 * (1. - fade)))).rgb; } refl = s / 9.; }
   else { refl = skyLod(rd, 2.); refl = plate(refl) * .75; }
   vec3 deep = irradiance(vec3(0, 1, 0)) * vec3(.012, .020, .024) + uSunCol * .004; deep = plate(deep);
-  vec3 c = mix(deep, refl, F); float lap = vnoise(vec3(p * 1.7, uTime * .45)) ; float foam = smoothstep(.34 + .5 * lap, .05, shore) * smoothstep(.45, .75, vnoise(vec3(p * 13., uTime * .3))) * smoothstep(.4, .7, vnoise(vec3(p * 2.1, uTime * .2 + 5.))) + smoothstep(.012, .05, length(rg)) * .0; c += plate(irradiance(vec3(0, 1, 0)) * .22) * foam;
-  vec3 h = normalize(uSunDir + v); c += plate(uSunCol) * pow(max(dot(n, h), 0.), 900.) * 2. * sunlit(vW, vec3(0, 1, 0), .002);
+  vec3 c = mix(deep, refl, F); float lap = vnoise(vec3(p * 1.7, uTime * .45)) ; float foam = smoothstep(.34 + .5 * lap, .05, shore) * smoothstep(.45, .75, vnoise(vec3(p * 13., uTime * .3))) * smoothstep(.4, .7, vnoise(vec3(p * 2.1, uTime * .2 + 5.))) + smoothstep(.012, .05, length(rg)) * .0; c += plate(irradiance(vec3(0, 1, 0)) * .10) * foam;
+  vec3 h = normalize(uSunDir + v); vec2 gl = swell(p * 5.3, uTime * 2.1) * .016 + g * 3.; float gk = dot(normalize(vec3(-(gl + rg).x, 1., -(gl + rg).y)), h); c += plate(uSunCol) * (smoothstep(.9988, .9999, gk) * .9 + pow(max(gk, 0.), 160.) * .05) * sunlit(vW, vec3(0, 1, 0), .002);
   float f = 1. - exp(-dist * uFogK); vec3 fc = plate(uFogCol); c = mix(c, fc, f); o = vec4(c, 1.); }`
 export const rippleFrag = /* glsl */`precision highp float; uniform sampler2D uPrev; uniform vec2 uMove; uniform vec4 uDrop[6]; uniform float uN; in vec2 vUv; out vec4 o;
 void main(){ vec2 u = vUv + uMove; float e = 1. / 512.; vec2 c = texture(uPrev, u).rg; if (any(lessThan(u, vec2(0.))) || any(greaterThan(u, vec2(1.)))) c = vec2(0.);
@@ -144,7 +144,8 @@ void main(){ vec3 objectNormal = normal; vec3 transformed = position; vUv = uv;
 #include <skinning_vertex>
   vec4 w = modelMatrix * vec4(transformed, 1.); vW = w.xyz; vN = mat3(modelMatrix) * objectNormal; gl_Position = projectionMatrix * viewMatrix * w; }`.replace(/#ifndef USE_UV[\s\S]*?#endif\n/, '')
 export const figFrag = LIGHT + /* glsl */`
-uniform sampler2D uMap; uniform vec3 uTone; uniform float uCloth; in vec3 vW, vN; in vec2 vUv; out vec4 o;
-void main(){ cut(vW); vec3 t = texture(uMap, vUv).rgb; vec3 a = pow(t, vec3(2.2)) * uTone; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
-  vec3 light = irradiance(n) * (.62 + .2 * n.y); float d = dot(n, uSunDir); light += uSunCol * (max(0., d) + uCloth * max(0., .35 + d * .4) * .35) * sunlit(vW, n, .002) + doorlight(vW, n); vec3 v = normalize(uCam - vW);
+uniform sampler2D uMap, uNorm; uniform vec3 uTone; uniform float uCloth, uBump; in vec3 vW, vN; in vec2 vUv; out vec4 o;
+void main(){ cut(vW); vec3 t = texture(uMap, vUv).rgb; vec3 a = t * uTone; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+  if (uBump > 0.) { vec3 dp = dFdx(vW), dq = dFdy(vW); vec2 du = dFdx(vUv), dv = dFdy(vUv); vec3 T = dp * dv.y - dq * du.y, B = dq * du.x - dp * dv.x; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20)); vec2 m = (texture(uNorm, vUv).rg * 2. - 1.) * uBump; n = normalize(n + (T * m.x - B * m.y) * k * sign(du.x * dv.y - du.y * dv.x)); }
+  vec3 light = irradiance(n) * (.62 + .2 * n.y) * mix(1., .72, uCloth); float d = dot(n, uSunDir); light += uSunCol * (max(0., d) * mix(1., .62, uCloth) + uCloth * max(0., .35 + d * .4) * .14) * sunlit(vW, n, .002) + doorlight(vW, n); vec3 v = normalize(uCam - vW);
   light += uCloth * irradiance(vec3(0, 1, 0)) * pow(1. - max(dot(n, v), 0.), 3.) * .35; o = vec4(plate(air(a * light, vW)), 1.); }`

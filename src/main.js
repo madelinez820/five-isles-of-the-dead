@@ -22,7 +22,7 @@ function applyLens(c, s = 1) { c.projectionMatrix.makePerspective(-1, 1, 1, -1, 
 
 let W = 1, H = 1, scale = 1, main, mirror, views, blA, blB, tmp;
 function resize() { const d = Math.min(devicePixelRatio, 2) * scale; renderer.setPixelRatio(1); W = Math.max(2, Math.round(innerWidth * d)); H = Math.max(2, Math.round(innerHeight * d)); renderer.setSize(W, H, false); [main, mirror, blA, blB, ...(views || [])].forEach(t => t?.dispose());
-  main = target(W, H); mirror = target(Math.round(W * .7), Math.round(H * .7)); views = [target(W, H), target(W, H)]; blA = target(W >> 3, H >> 3, { samples: 0, depthBuffer: false }); blB = blA.clone(); }
+  main = target(W, H); mirror = target(Math.round(W * .7), Math.round(H * .7), { wrapS: THREE.MirroredRepeatWrapping, wrapT: THREE.MirroredRepeatWrapping }); views = [target(W, H), target(W, H)]; blA = target(W >> 3, H >> 3, { samples: 0, depthBuffer: false }); blB = blA.clone(); }
 addEventListener('resize', resize); resize();
 
 // ---------- the picture first ----------
@@ -110,7 +110,7 @@ function draw(dt) {
   // the sea's picture of the island. In the lost painting, the water remembers the colours
   water.visible = false; doors.forEach(d => { d.u.uLive.value = 0; }); const up = cam.position.y; const under = world.grey ? I.next(world, 1) : world; I.shade(under); I.use(under); doors.forEach(d => d.u.uFlat.value.copy(I.next(under, d.leads).mean).multiplyScalar(.7));
   mirrorCam.position.set(cam.position.x, -up, cam.position.z); v.set(0, 0, -1).applyQuaternion(cam.quaternion); v.y = -v.y; const t = v.clone().add(mirrorCam.position); mirrorCam.up.set(0, 1, 0).applyQuaternion(cam.quaternion); mirrorCam.up.y *= -1; mirrorCam.lookAt(t); mirrorCam.updateMatrixWorld(true); applyLens(mirrorCam, -1);
-  U.uCam.value.copy(mirrorCam.position); U.uFlip.value = 1; if (selfFigure.obj) { selfFigure.obj.visible = (state === 'walk' || state === 'fall') && me.y < .3; selfFigure.obj.position.set(me.x, me.y, me.z); selfFigure.obj.rotation.y = me.yaw + Math.PI; }
+  U.uCam.value.copy(mirrorCam.position); U.uFlip.value = 1; if (selfFigure.obj) { selfFigure.obj.visible = (state === 'walk' || state === 'fall' && !me.under) && me.y < .3; const s = Math.sin(me.yaw), c = Math.cos(me.yaw); selfFigure.obj.position.set(me.x - s * 1.9, -1.85 * Math.max(0, Math.min(1, (me.pitch + .42) / .3)), me.z - c * 1.9); selfFigure.obj.rotation.y = me.yaw; }
   crownsThin(.55); renderer.setRenderTarget(mirror); renderer.clear(); renderer.render(scene, mirrorCam); crownsThin(1); if (selfFigure.obj) selfFigure.obj.visible = false; U.uFlip.value = 0; wu.uMirrorM.value.copy(flipM).multiply(mirrorCam.projectionMatrix).multiply(mirrorCam.matrixWorldInverse); water.visible = true;
   // what is behind the nearest doors
   pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm); const seen = doors.map(d => { const l = v.copy(cam.position).applyMatrix4(d.inv); const b = new THREE.Sphere(new THREE.Vector3(d.x, d.y + d.h / 2, d.z), d.h * .62); return { d, z: l.z, r: b.center.distanceTo(cam.position), on: fr.intersectsSphere(b) }; }).filter(q => q.on && q.r < 120 && (q.d.name === 'terrace' || q.z > 0)).sort((a, b) => a.r - b.r).slice(0, 2);

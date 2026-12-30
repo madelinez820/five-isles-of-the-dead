@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { figVert, figFrag } from './shaders.js';
 export async function loadFigures(I, me, self, drops) {
-  const L = new GLTFLoader(), base = import.meta.env.BASE_URL + 'figures/', load = n => L.loadAsync(base + n + '.glb'); const [fig, boat, rower] = await Promise.all(['figure', 'boat', 'rower'].map(load));
+  const L = new GLTFLoader(), base = import.meta.env.BASE_URL + 'figures/', load = n => L.loadAsync(base + n + '.glb').catch(() => ({ scene: new THREE.Group(), animations: [] })); const [fig, boat, rower] = await Promise.all(['figure', 'boat', 'rower'].map(load));
   const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
-  const dress = (root, lift) => root.traverse(o => { if (!o.isMesh) return; const m = o.material; if (m.map) m.map.anisotropy = 8; o.material = I.mat(figVert, figFrag, { uMap: { value: m.map || white }, uTone: { value: m.color ? m.color.clone() : new THREE.Color(1, 1, 1) }, uCloth: { value: lift } }, { side: THREE.DoubleSide, vertexColors: false }); o.frustumCulled = false; o.userData.noShadow = true; });
+  const dress = (root, lift) => root.traverse(o => { if (!o.isMesh) return; const m = o.material; if (m.map) m.map.anisotropy = 8; o.material = I.mat(figVert, figFrag, { uMap: { value: m.map || white }, uTone: { value: m.color ? m.color.clone() : new THREE.Color(1, 1, 1) }, uCloth: { value: lift }, uNorm: { value: m.normalMap || white }, uBump: { value: m.normalMap ? 1 : 0 } }, { side: THREE.DoubleSide, vertexColors: false }); o.frustumCulled = false; o.userData.noShadow = true; });
   dress(fig.scene, 1); dress(boat.scene, 0); dress(rower.scene, .3);
-  const g = new THREE.Group(), stand = fig.scene.clone(true); g.add(boat.scene, rower.scene, stand); I.scene.add(g); const at = boat.scene.getObjectByName('stand'), seat = boat.scene.getObjectByName('seat'); if (at) at.getWorldPosition(stand.position); if (seat) seat.getWorldPosition(rower.scene.position);
+  const g = new THREE.Group(), stand = fig.scene.clone(true); g.add(boat.scene, rower.scene, stand); I.scene.add(g); const at = boat.scene.getObjectByName('stand'), seat = boat.scene.getObjectByName('seat'); stand.position.set(0, .06, -.25); if (at) at.getWorldPosition(stand.position); 
   const mirror = fig.scene.clone(true); mirror.visible = false; I.scene.add(mirror); self.obj = mirror; mirror.traverse(o => { o.frustumCulled = false; });
   const mix = new THREE.AnimationMixer(rower.scene), row = rower.animations[0] && mix.clipAction(rower.animations[0]); row?.play(); const LOOP = rower.animations[0]?.duration || 5;
   // from where he painted it to the foot of the steps
