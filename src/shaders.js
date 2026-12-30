@@ -108,7 +108,7 @@ void main(){ if (dot(uClip.xyz, vW) < uClip.w) discard; vec3 toEye = uCam - vW; 
   else { refl = skyLod(rd, 2.); refl = plate(refl) * .75; }
   vec3 deep = irradiance(vec3(0, 1, 0)) * vec3(.012, .020, .024) + uSunCol * .004; deep = plate(deep);
   vec3 c = mix(deep, refl, F); float lap = vnoise(vec3(p * 1.7, uTime * .45)) ; float foam = smoothstep(.34 + .5 * lap, .05, shore) * smoothstep(.45, .75, vnoise(vec3(p * 13., uTime * .3))) * smoothstep(.4, .7, vnoise(vec3(p * 2.1, uTime * .2 + 5.))) + smoothstep(.012, .05, length(rg)) * .0; c += plate(irradiance(vec3(0, 1, 0)) * .10) * foam;
-  vec3 h = normalize(uSunDir + v); vec2 gl = swell(p * 5.3, uTime * 2.1) * .016 + g * 3.; float gk = dot(normalize(vec3(-(gl + rg).x, 1., -(gl + rg).y)), h); c += plate(uSunCol) * (smoothstep(.9988, .9999, gk) * .9 + pow(max(gk, 0.), 160.) * .05) * sunlit(vW, vec3(0, 1, 0), .002);
+  vec3 h = normalize(uSunDir + v); vec2 gl = (swell(p * 5.3, uTime * 2.1) * .5 + swell(p.yx * 17., uTime * 3.7) * .5) * .036 + g * 3.; float gk = dot(normalize(vec3(-(gl + rg).x, 1., -(gl + rg).y)), h); c += plate(uSunCol) * (smoothstep(.9982, 1., gk) * .11 + pow(max(gk, 0.), 160.) * .05) * sunlit(vW, vec3(0, 1, 0), .002);
   float f = 1. - exp(-dist * uFogK); vec3 fc = plate(uFogCol); c = mix(c, fc, f); o = vec4(c, 1.); }`
 export const rippleFrag = /* glsl */`precision highp float; uniform sampler2D uPrev; uniform vec2 uMove; uniform vec4 uDrop[6]; uniform float uN; in vec2 vUv; out vec4 o;
 void main(){ vec2 u = vUv + uMove; float e = 1. / 512.; vec2 c = texture(uPrev, u).rg; if (any(lessThan(u, vec2(0.))) || any(greaterThan(u, vec2(1.)))) c = vec2(0.);
