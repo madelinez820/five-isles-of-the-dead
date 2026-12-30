@@ -5,7 +5,7 @@ import { LIGHT, rockVert, rockFrag, leafVert, leafFrag, depthLeafFrag, scrubVert
 export const YEARS = [
   { year: '1883', line: 'Third version, Berlin', tint: [1.12, 1.15, 1.30], a: [.62, .36, .13], b: [.44, .45, .46], rock: [.30, .55, .5, 0], leaf: [.30, .29, .22], fog: .0006, scrub: [.75, .6, .45] },
   { year: '1884', line: 'Fourth version. Burned in the war. Only a black-and-white photograph is left', tint: [.95, .93, .9], a: [.75, .72, .66], b: [.10, .10, .10], rock: [.4, .6, .7, 0], leaf: [.28, .28, .24], fog: .0009, scrub: [.6, .5, .4], grey: 1 },
-  { year: '1886', line: 'Fifth version, Leipzig', tint: [1.0, .84, .66], a: [.36, .11, .05], b: [.92, .86, .70], rock: [.95, .75, .8, 0], leaf: [.26, .27, .19], fog: .0006, scrub: [.95, .55, .3] },
+  { year: '1886', line: 'Fifth version, Leipzig', tint: [1.0, .90, .78], a: [.34, .13, .07], b: [.92, .86, .70], rock: [.95, .75, .8, 0], leaf: [.26, .27, .19], fog: .0006, scrub: [.95, .55, .3] },
   { year: '1880', line: 'First version, Basel', tint: [1.0, .66, .36], a: [.40, .16, .05], b: [.16, .10, .06], rock: [1.0, .5, .5, 0], leaf: [.28, .27, .18], fog: .0006, scrub: [.6, .42, .25] },
   { year: '1880', line: 'Second version, New York', tint: [.92, .42, .24], a: [.34, .10, .04], b: [.12, .06, .04], rock: [.9, .5, .5, 0], leaf: [.26, .20, .14], fog: .0007, scrub: [.6, .3, .18] },
 ];

@@ -43,15 +43,15 @@ void main(){ cut(vW); vec3 n = normalize(vN); vec3 way = max(vWay.xyz, 0.); way 
   way /= way.x + way.y + way.z + 1e-4; float mat = vWay.w * 2.55;
   C = D = vec3(0.); AO = 0.; float built = step(.5, mat), plaster = smoothstep(1.4, 1.6, mat);
   float trod = 0.; float floorish = (1. - built) * smoothstep(.75, .95, n.y) * smoothstep(3.2, 2.2, vW.y) * step(vW.z, -34.);
-  if (built > .5) { tri(3., 1. - plaster, 2.2, way, n); tri(4., plaster, 3.1, way, n); }
+  if (built > .5) { float worn = (1. - plaster) * smoothstep(.5, .9, n.y); tri(3., (1. - plaster) * (1. - .8 * worn), 2.2, way, n); tri(0., .8 * worn, 4.6, way, n); tri(4., plaster, 3.1, way, n); }
   else { // a worn path from the steps to the doors
     float e = fbm(vec3(vW.xz * .9, 4.)) + .5 * fbm(vec3(vW.xz * 3.1, 9.)), pd = min(max(abs(vW.x + 1.) - 1.35, vW.z + 35.), min(max(abs(vW.z + 46.) - .95, vW.x + 1.), max(abs(vW.z + 37.4) - 1., max(-1. - vW.x, vW.x - 15.)))); trod = floorish * smoothstep(.62, .30, pd * .55 + e * .75);
     if (trod > .02) { tri(6., trod, 2.8, way, n); } tri(5., floorish * (1. - trod), 3.15, way, n); vec3 m = vMix.xyz * (1. - floorish); tri(0., m.x, 12.66, way, n); tri(1., m.y, 20., way, n); tri(2., m.z, 5.75, way, n);
     // close up, a second, smaller scan keeps the rock sharp
     float near = mix(.55, 1., smoothstep(16., 4., length(vW - uCam))) * smoothstep(70., 40., length(vW - uCam)) * (1. - floorish); if (near > .01) { vec3 c0 = C, d0 = D; float a0 = AO; C = D = vec3(0.); AO = 0.; tri(3., 1., 1.7, way, n); float l = dot(C, vec3(.33)); C = c0 * mix(1., clamp(l / .36, .4, 1.7), near * .7); D = d0 + D * near * .8; AO = a0 * mix(1., AO, near); } }
-  vec3 a = C * C; float l = dot(a, vec3(.3, .55, .15)); if (built < .5) { a *= pow(max(l, .012) / .17, -.38); l = dot(a, vec3(.3, .55, .15)); }
+  vec3 a = C * C; float l = dot(a, vec3(.3, .55, .15)); if (built < .5) { a *= pow(max(l, .012) / .17, -.16); l = dot(a, vec3(.3, .55, .15)); }
   if (built < .5 && floorish < .99) { // stains: water running down the rock for a thousand years
-    a = mix(vec3(l), a, uRock.x) * uTint; float run = fbm(vec3(vW.x * .55, vW.y * .045, vW.z * .55)); float run2 = fbm(vec3(vW.x * .8 + 40., vW.y * .06, vW.z * .8)); float up = smoothstep(.75, .4, n.y);
+    a = mix(vec3(l), a, uRock.x) * uTint; vec3 wob = vW + 1.6 * (fbm(vW * .33) - .5) + .5 * (fbm(vW * 1.4 + 9.) - .5); float bite = (clamp(l / .16, .3, 2.) - 1.) * .07; float run = fbm(vec3(wob.x * .42, wob.y * .075, wob.z * .42)) + bite; float run2 = fbm(vec3(wob.x * .6 + 40., wob.y * .10, wob.z * .6)) - bite; float up = smoothstep(.75, .4, n.y);
     a = mix(a, uStainA * (.35 + 1.5 * l), uRock.y * smoothstep(.50, .66, run) * up); a = mix(a, uStainB * (.35 + 1.5 * l), uRock.z * smoothstep(.52, .64, run2) * up);
     { // cracks: long joints down the face, shorter ones across it
       vec3 q = vW * vec3(.55, .16, .55) + 1.1 * vec3(fbm(vW * .5), fbm(vW * .5 + 7.), fbm(vW * .5 + 19.)); vec3 q2 = vW * vec3(.13, .62, .13) + .9 * fbm(vW * .37 + 3.);
@@ -60,7 +60,7 @@ void main(){ cut(vW); vec3 n = normalize(vN); vec3 way = max(vWay.xyz, 0.); way 
     float low = smoothstep(1.9 + run * 1.4, .3, vW.y); a = mix(a, vec3(.23, .19, .05) * (.4 + 1.8 * l), low * .55 * (1. - floorish)); a *= mix(1., .32, smoothstep(.55 + .3 * run2, .08, vW.y)); }
   else if (built > .5) { float dirt = fbm(vec3(vW.xz * 1.3, vW.y * .35)); a = plaster > .5 ? mix(vec3(.66, .64, .58), vec3(.66, .64, .58) * l * 11., .4) * mix(1., .45, smoothstep(.5, .75, dirt)) : a * .95 * mix(vec3(1.), uTint, .5) * mix(1., .5, smoothstep(.45, .75, dirt)); a *= mix(1., .3, smoothstep(.7 + .3 * dirt, .1, vW.y)); }
   else a *= mix(vec3(.62, .55, .47), vec3(1.05, 1.0, .92), trod);
-  vec3 nn = normalize(n + (D - n * dot(D, n)) * (built > .5 ? .8 : .85)); vec3 e = irradiance(nn) / max(irradiance(n), vec3(1e-3)); e = clamp(e, .35, 2.2);
+  vec3 nn = normalize(n + (D - n * dot(D, n)) * (built > .5 ? .8 : 1.35)); vec3 e = irradiance(nn) / max(irradiance(n), vec3(1e-3)); e = clamp(e, .35, 2.2);
   vec3 light = max(skylight(vLa * uLs, vLb * uLs, vMix.w * uLs), irradiance(vec3(0., 1., 0.)) * .055) * e; float s = max(0., dot(nn, uSunDir)) * smoothstep(-.05, .15, dot(n, uSunDir)); if (s > 0.) light += uSunCol * s * sunlit(vW, n, .0035);
   light += doorlight(vW, nn); vec3 c = a * light * mix(1., AO, .85);
   float wet = smoothstep(.9, .05, vW.y) * step(vW.z + 200., 500.); vec3 v = normalize(uCam - vW); float f = .04 + .5 * pow(1. - max(dot(nn, v), 0.), 5.); c += wet * f * skyLod(reflect(-v, nn) + vec3(0, .15, 0), 4.) * .8;
@@ -130,7 +130,7 @@ void main(){ vec3 c = texture(uT, vUv).rgb; vec3 b = texture(uB, vUv).rgb; c = m
   float shade = exp(-lum * 16.);        // 1 in deep shade, 0 in the light
   c *= 1. + mix(.0, 2.8, smoothstep(1.3, 2.4, ev)) * shade * uOpen;   // open the shade when most of the view is dark, leave the light alone
   c = c / (1. + max(c - .62, 0.) * .72);                                         // a soft shoulder, so skies keep the painter's colours
-  c = pow(max(c, 0.), vec3(1. / 2.2)); c = mix(c, c * c * (3. - 2. * c), .55); c = mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.08);
+  c = pow(max(c, 0.), vec3(1. / 2.2)); c = mix(c, c * c * (3. - 2. * c), .55); c = mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.0);
   if (uPaintMix > 0.) { // the scan, seen through the same lens as the 3D camera, dissolving stroke by stroke
     vec2 r = (vUv * 2. - 1. - uLens.zw) / uLens.xy; vec2 u = vec2(r.x * uPaintLens.x + uPaintLens.z, r.y * uPaintLens.x * uPaintLens.w + uPaintLens.y); vec3 p = texture(uPaint, u).rgb; float in_ = step(0., u.x) * step(u.x, 1.) * step(0., u.y) * step(u.y, 1.);
     float stroke = n2(u * vec2(46., 150.) + n2(u * 9.) * 6.) * .5 + n2(u * vec2(190., 420.)) * .2 + dot(p, vec3(.3)) * .3; float k = smoothstep(-.12, .12, uPaintMix * 1.9 - .45 - stroke - (u.y < .25 ? -.22 + .0 : (u.y - .25) * -.18)); k = uPaintMix >= 1. ? 1. : k; c = mix(c, p, k * in_); }
@@ -142,18 +142,22 @@ void main(){ vec3 c = texture(uT, vUv).rgb; vec3 b = texture(uB, vUv).rgb; c = m
 export const figVert = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
-out vec3 vW, vN; out vec2 vUv;
+out vec3 vW, vN, vWear; out vec2 vUv;
 #ifndef USE_UV
 in vec2 aUvX;
 #endif
-void main(){ vec3 objectNormal = normal; vec3 transformed = position; vUv = uv;
+void main(){ vec3 objectNormal = normal; vec3 transformed = position; vUv = uv; vWear = vec3(1.);
+#if defined(USE_COLOR) || defined(USE_COLOR_ALPHA)
+  vWear = color.rgb;
+#endif
+
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <skinning_vertex>
   vec4 w = modelMatrix * vec4(transformed, 1.); vW = w.xyz; vN = mat3(modelMatrix) * objectNormal; gl_Position = projectionMatrix * viewMatrix * w; }`.replace(/#ifndef USE_UV[\s\S]*?#endif\n/, '')
 export const figFrag = LIGHT + /* glsl */`
-uniform sampler2D uMap, uNorm; uniform vec3 uTone; uniform float uCloth, uBump, uGhost, uFoot; in vec3 vW, vN; in vec2 vUv; out vec4 o;
-void main(){ if (uGhost > .5 && vW.y - uFoot < .02 + .55 * h12(gl_FragCoord.xy)) discard;  cut(vW); vec3 t = texture(uMap, vUv).rgb; vec3 a = t * uTone; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+uniform sampler2D uMap, uNorm, uOcc; uniform vec3 uTone; uniform float uCloth, uBump, uGhost, uFoot; in vec3 vW, vN, vWear; in vec2 vUv; out vec4 o;
+void main(){ if (uGhost > .5 && vW.y - uFoot < .02 + .55 * h12(gl_FragCoord.xy)) discard;  cut(vW); vec3 t = texture(uMap, vUv).rgb; vec3 a = t * uTone * vWear; float occ = texture(uOcc, vUv).r; float hid = occ * occ; a *= mix(1., smoothstep(.0, .42, dot(t, vec3(.33))), uCloth); vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
   if (uBump > 0.) { vec3 dp = dFdx(vW), dq = dFdy(vW); vec2 du = dFdx(vUv), dv = dFdy(vUv); vec3 T = dp * dv.y - dq * du.y, B = dq * du.x - dp * dv.x; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20)); vec2 m = (texture(uNorm, vUv).rg * 2. - 1.) * uBump; n = normalize(n + (T * m.x - B * m.y) * k * sign(du.x * dv.y - du.y * dv.x)); }
   vec3 light = irradiance(n) * (.62 + .2 * n.y) * mix(1., .72, uCloth); float d = dot(n, uSunDir); light += uSunCol * (max(0., d) * mix(1., .40, uCloth) + uCloth * max(0., .35 + d * .4) * .14) * sunlit(vW, n, .002) + doorlight(vW, n); vec3 v = normalize(uCam - vW);
-  light += uCloth * irradiance(vec3(0, 1, 0)) * pow(1. - max(dot(n, v), 0.), 3.) * .35; o = vec4(plate(air(a * light, vW)), 1.); }`
+  light += uCloth * irradiance(vec3(0, 1, 0)) * pow(1. - max(dot(n, v), 0.), 3.) * .35; light *= mix(.06, 1., hid); o = vec4(plate(air(a * light, vW)), 1.); }`
