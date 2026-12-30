@@ -15,15 +15,15 @@ def spray_sheet(path, cell=1024, cols=4):
                 t = i / n; a += rng.normal(0, .045) + (np.pi / 2 - a) * .035          # everything bends back towards the light
                 x2, y2 = x + np.cos(a) * step, y - np.sin(a) * step
                 segs.append((depth + rng.normal(0, .12), x, y, x2, y2, width * (1 - .55 * t), level, t, a)); x, y = x2, y2
-                if level < 3 and t > (.04 if level else .02) and rng.random() < (.62, .42, .30)[level]:
+                if level < 3 and t > (.04 if level else .02) and rng.random() < (.50, .36, .27)[level]:
                     side = 1 if (i % 2) else -1
                     grow(x, y, a + side * rng.uniform(.30, .62), length * rng.uniform(.26, .44) * (1 - .55 * t), width * .74, level + 1, depth + rng.uniform(-.5, .5))
-        for k in range(6): grow(C * (.5 + rng.normal(0, .05)), C * .985, np.pi / 2 + rng.normal(0, .20), C * rng.uniform(.5, .88), 6.5 * ss, 0, rng.uniform(-1, 1))
+        for k in range(5): grow(C * (.5 + rng.normal(0, .05)), C * .985, np.pi / 2 + rng.normal(0, .20), C * rng.uniform(.5, .88), 6.5 * ss, 0, rng.uniform(-1.6, 1.6))
         segs.sort(key=lambda q: q[0]); lo, hi = segs[0][0], segs[-1][0]
         A = np.zeros((C, C, 4), np.float32); N = np.zeros((C, C, 3), np.float32); N[...] = (1, .5, .5)
         for d, x, y, x2, y2, w, lv, t, a in segs:
-            sh = .35 + .65 * (d - lo) / (hi - lo); young = (lv / 3) * t
-            g = np.array([.10 + .05 * young, .24 + .13 * young, .13 + .10 * young]) * sh * rng.uniform(.8, 1.2)     # B, G, R
+            sh = .10 + 1.05 * ((d - lo) / (hi - lo)) ** 1.5; young = (lv / 3) * t
+            g = np.array([.085 + .05 * young, .20 + .20 * young, .125 + .20 * young]) * sh * rng.uniform(.6, 1.4)     # B, G, R
             if lv == 0: g = np.array([.09, .13, .17]) * sh
             p, q = (int(x), int(y)), (int(x2), int(y2)); W = max(2, int(w * 1.25))
             cv2.line(A, p, q, (*(g * .62), 1), W + 2 * ss, cv2.LINE_8); cv2.line(A, p, q, (*g, 1), W, cv2.LINE_8)

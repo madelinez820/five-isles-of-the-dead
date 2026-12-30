@@ -20,7 +20,7 @@ for h in (.55, 1.1, 1.6):                                  # sideways feelers at
 o = (base + [0, 1.0, 0]).astype(np.float32); hits = np.zeros(len(o), int); alive = np.ones(len(o), bool)
 n = np.cross(d['v'][d['f'][:, 1]] - d['v'][d['f'][:, 0]], d['v'][d['f'][:, 2]] - d['v'][d['f'][:, 0]])
 r = scene.run(o, np.tile(np.array([0, 1, 0], np.float32), (len(o), 1))); inside = np.zeros(len(o), bool); ok = r >= 0; inside[ok] = n[r[ok], 1] > 0; solid |= inside.reshape(sh)
-for x, z, h, rr in TREES: solid |= np.hypot(X - x, Z - z) < .75
+for x, z, h, rr in TREES: solid |= np.hypot(X - x, Z - z) < .3 + .36 * rr
 step = np.zeros(sh, bool)
 for ax in (0, 1):
     e = np.abs(np.diff(floor, axis=ax)) > .45; step |= np.pad(e, [(0, 1) if i == ax else (0, 0) for i in (0, 1)]) | np.pad(e, [(1, 0) if i == ax else (0, 0) for i in (0, 1)])

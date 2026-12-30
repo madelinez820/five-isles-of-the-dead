@@ -3,11 +3,11 @@ import { LIGHT, rockVert, rockFrag, leafVert, leafFrag, depthLeafFrag, scrubVert
 
 // One island, five paintings. The order is the order the doors take you through.
 export const YEARS = [
-  { year: '1883', line: 'Third version, Berlin', tint: [1.34, 1.33, 1.40], a: [.62, .36, .13], b: [.44, .45, .46], rock: [.30, .55, .5, 0], leaf: [.20, .25, .17], fog: .0006, scrub: [.75, .6, .45] },
-  { year: '1884', line: 'Fourth version. Burned in the war. Only a black-and-white photograph is left', tint: [.95, .93, .9], a: [.75, .72, .66], b: [.10, .10, .10], rock: [.4, .6, .7, 0], leaf: [.20, .24, .2], fog: .0009, scrub: [.6, .5, .4], grey: 1 },
-  { year: '1886', line: 'Fifth version, Leipzig', tint: [1.0, .84, .66], a: [.36, .11, .05], b: [.92, .86, .70], rock: [.95, .75, .8, 0], leaf: [.17, .23, .14], fog: .0006, scrub: [.95, .55, .3] },
-  { year: '1880', line: 'First version, Basel', tint: [1.0, .66, .36], a: [.40, .16, .05], b: [.16, .10, .06], rock: [1.0, .5, .5, 0], leaf: [.20, .22, .15], fog: .0006, scrub: [.6, .42, .25] },
-  { year: '1880', line: 'Second version, New York', tint: [.92, .42, .24], a: [.34, .10, .04], b: [.12, .06, .04], rock: [.9, .5, .5, 0], leaf: [.20, .17, .12], fog: .0007, scrub: [.6, .3, .18] },
+  { year: '1883', line: 'Third version, Berlin', tint: [1.12, 1.15, 1.30], a: [.62, .36, .13], b: [.44, .45, .46], rock: [.30, .55, .5, 0], leaf: [.30, .29, .22], fog: .0006, scrub: [.75, .6, .45] },
+  { year: '1884', line: 'Fourth version. Burned in the war. Only a black-and-white photograph is left', tint: [.95, .93, .9], a: [.75, .72, .66], b: [.10, .10, .10], rock: [.4, .6, .7, 0], leaf: [.28, .28, .24], fog: .0009, scrub: [.6, .5, .4], grey: 1 },
+  { year: '1886', line: 'Fifth version, Leipzig', tint: [1.0, .84, .66], a: [.36, .11, .05], b: [.92, .86, .70], rock: [.95, .75, .8, 0], leaf: [.26, .27, .19], fog: .0006, scrub: [.95, .55, .3] },
+  { year: '1880', line: 'First version, Basel', tint: [1.0, .66, .36], a: [.40, .16, .05], b: [.16, .10, .06], rock: [1.0, .5, .5, 0], leaf: [.28, .27, .18], fog: .0006, scrub: [.6, .42, .25] },
+  { year: '1880', line: 'Second version, New York', tint: [.92, .42, .24], a: [.34, .10, .04], b: [.12, .06, .04], rock: [.9, .5, .5, 0], leaf: [.26, .20, .14], fog: .0007, scrub: [.6, .3, .18] },
 ];
 const base = import.meta.env.BASE_URL + 'isle/';
 const bin = async (n, T) => new T(await (await fetch(base + n + '.bin')).arrayBuffer());
@@ -61,7 +61,7 @@ export async function loadIsle(renderer, progress) {
   scene.add(crowns);
   // trunks, in the same rock shader's stone channel would look wrong: plain bark
   const trunkMat = mat(`in vec3 aL; out vec3 vW, vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }`, LIGHT + `in vec3 vW, vN; out vec4 o; void main(){ cut(vW); vec3 n = normalize(vN); float a = atan(n.z, n.x); float b = fbm(vec3(a * 5., vW.y * .55, vW.x)); float rib = smoothstep(.3, .7, b); vec3 c = mix(vec3(.05, .036, .026), vec3(.22, .17, .13), rib); vec3 l = irradiance(n) * .28 + uSunCol * max(dot(n, uSunDir), 0.) * sunlit(vW, n, .003) + doorlight(vW, n); o = vec4(plate(air(c * l, vW)), 1.); }`);
-  isle.trees.forEach(([x, z, h, r, b], k) => { const g = new THREE.CylinderGeometry(.10 * r, .20 * r, h * .5, 14, 10); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), f = 1 + .16 * Math.sin(a * 3 + k) + .09 * Math.sin(a * 7 + y) + .9 * Math.exp(-(y + h * .25) * 1.6); p.setX(i, p.getX(i) * f + Math.sin(y * .3 + k) * .1); p.setZ(i, p.getZ(i) * f); } g.computeVertexNormals(); const m = new THREE.Mesh(g, trunkMat); m.position.set(x, 1.4 + h * .25, z); scene.add(m); });
+  isle.trees.forEach(([x, z, h, r, b], k) => { const g = new THREE.CylinderGeometry(.10 * r, .17 * r, h * .5, 40, 12); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), f = 1 + .13 * Math.sin(a * 3 + k + y * .25) + .05 * Math.sin(a * 5 - y * .3) + .3 * (1 + .35 * Math.sin(a * 4 + k)) * Math.exp(-(y + h * .25) * 1.4); p.setX(i, p.getX(i) * f + Math.sin(y * .3 + k) * .1); p.setZ(i, p.getZ(i) * f); } g.computeVertexNormals(); const m = new THREE.Mesh(g, trunkMat); m.position.set(x, 1.4 + h * .25, z); scene.add(m); });
 
   // ---- scrub
   const scrub = new THREE.Group();

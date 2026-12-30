@@ -60,7 +60,7 @@ function toLocal(d, x, z) { const v = new THREE.Vector3(x, 0, z).applyMatrix4(d.
 
 canvas.addEventListener('pointerdown', e => { dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); canvas.focus(); });
 canvas.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (state !== 'walk' || moved < 5) return; const k = 2 / (innerHeight * lens.y); yawV = dx * k; pitchV = dy * k; me.yaw += yawV; me.pitch = Math.max(-1.35, Math.min(1.25, me.pitch + pitchV)); me.turn = null; });
-canvas.addEventListener('pointerup', e => { dragging = false; canvas.classList.remove('drag'); if (state === 'walk' && moved < 6) go(e.clientX, e.clientY); });
+canvas.addEventListener('pointerup', e => { dragging = false; canvas.classList.remove('drag'); if (state === 'painting' && moved < 6 && !$('enter').disabled) $('enter').click(); if (state === 'walk' && moved < 6) go(e.clientX, e.clientY); });
 addEventListener('keydown', e => { if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow') || 'wasd'.includes(e.key.toLowerCase())) me.path = me.through = null; });
 addEventListener('keyup', e => { delete keys[e.key.toLowerCase()]; }); addEventListener('blur', () => { keys = {}; dragging = false; });
 
@@ -143,7 +143,7 @@ function frame(now) {
 const ears = sound(me, listeners); props.push(dt => ears.tick(dt)); $('sound').addEventListener('click', () => { const on = ears.toggle(); $('sound').textContent = on ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', on); }); listeners.enter.push(() => { $('sound').hidden = false; });
 try { boat = await loadFigures(I, me, selfFigure, drops); props.push((dt, t) => boat.tick(dt, t, state !== 'painting' && state !== 'still')); } catch (e) { console.warn('no boat today', e); }
 I.shade(worlds[0]); I.shade(worlds[1]); renderer.setAnimationLoop(frame);
-const start = () => { if (state !== 'painting') return; state = 'open'; t0 = performance.now(); $('enter').classList.add('gone'); $('enter').disabled = true; $('caption').classList.remove('on'); canvas.focus(); listeners.enter.forEach(f => f()); };
+const start = () => { if (state !== 'painting') return; state = 'open'; t0 = performance.now(); $('enter').classList.add('gone'); $('enter').disabled = true; $('caption').classList.remove('on'); setTimeout(() => document.body.classList.remove('intro'), 1700); canvas.focus(); listeners.enter.forEach(f => f()); };
 $('enterText').textContent = 'Walk in'; $('enter').disabled = false; $('enter').addEventListener('click', start);
 export { scene, I, U, me, props, listeners, renderer };
 if (import.meta.env.DEV) window.isle = { me, worlds, I, U, go, lens, renderer, fps: () => 1000 / (fps.reduce((a, b) => a + b, 0) / fps.length), set(o) { state = o.state || 'walk'; if (state === 'walk') { last.u.uPaintMix.value = 0; last.u.uFade.value = 1; me.h = 1.68; eyeSnap = true; last.u.uOpen.value = 1; $('enter').classList.add('gone'); $('caption').classList.remove('on'); } if (o.paint !== undefined) last.u.uPaintMix.value = o.paint; if (o.world !== undefined) { world = worlds[o.world]; I.shade(world); } Object.assign(me, { path: null, through: null, vx: 0, vz: 0 }, o.me || {}); if (o.me) me.y = walk.height(me.x, me.z); }, get state() { return state; }, get scale() { return scale; }, get world() { return world.i; } };

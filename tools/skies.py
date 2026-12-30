@@ -5,10 +5,10 @@ from light_sh import sh
 A, P, OUT = sys.argv[1:4]
 # file, turn (deg), light (exposure of the whole world), sun from (x,y,z), sun colour, sun strength
 WORLDS = [
-    dict(year='1883', scan='berlin1883', hdri='evening_road_01_puresky', turn=0, horizon=600/799, cloud=7.0, sun=(-.38, .44, .82), suncol=(1, .91, .80), sunk=1.55),
+    dict(year='1883', scan='berlin1883', hdri='evening_road_01_puresky', turn=0, horizon=600/799, cloud=15.0, blue=.6, sun=(-.38, .44, .82), suncol=(1, .91, .80), sunk=1.55),
     dict(year='1884', scan='lost1884', hdri='kloofendal_overcast_puresky', turn=30, horizon=487/622, cloud=11., rock=[[(120, 600), (140, 260), (225, 165), (395, 45), (470, 70), (560, 190), (560, 600)], [(925, 600), (925, 210), (1050, 100), (1165, 72), (1215, 85), (1235, 250), (1240, 600)]], sun=(-.52, .46, .72), suncol=(1, 1, 1), sunk=1.7),
-    dict(year='1886', scan='leipzig1886', hdri='scythian_tombs_puresky', turn=0, horizon=632/800, cloud=8.0, sun=(-.52, .46, .72), suncol=(1, .88, .68), sunk=2.0),
-    dict(year='1880', scan='basel1880', hdri='kloppenheim_07_puresky', turn=60, horizon=812/1070, cloud=3.6, edge=16, sun=(-.50, .40, .78), suncol=(1, .74, .42), sunk=1.35),
+    dict(year='1886', scan='leipzig1886', hdri='scythian_tombs_puresky', turn=0, horizon=632/800, cloud=11.0, sun=(-.52, .46, .72), suncol=(1, .88, .68), sunk=2.0),
+    dict(year='1880', scan='basel1880', hdri='kloppenheim_07_puresky', turn=60, horizon=812/1070, cloud=5.0, edge=16, sun=(-.50, .40, .78), suncol=(1, .74, .42), sunk=1.35),
     dict(year='1880b', scan='met1880', hdri='kloppenheim_03_puresky', turn=0, horizon=745/921, cloud=2.6, edge=27, rock=[[(500, 600), (512, 175), (560, 150), (600, 105), (680, 55), (830, 30), (905, 45), (955, 130), (975, 600)]], sun=(-.45, .36, .82), suncol=(1, .55, .28), sunk=1.0),
 ]
 W, H = 6144, 1536
@@ -26,12 +26,12 @@ def painted_sky(w):
     F, C, hy = 1608., 750. - m, im.shape[0] + 6.
     el = np.radians(90 - (np.arange(H) + .5) / H * 90)[:, None]; az = ((np.arange(W) + .5) / W * 2 * np.pi - np.pi)[None]; front = np.abs(az) < .5
     X = np.where(front, np.tan(np.where(front, az, 0)) * F + C, -99) * np.ones_like(el); Y = np.where(el < .6, hy - np.tan(np.minimum(el, .6)) * F / np.cos(np.where(front, az, 0)), -99); X, Y = X.astype(np.float32), Y.astype(np.float32)
-    edge = np.minimum.outer(np.arange(im.shape[0]) / 60., np.minimum(np.arange(im.shape[1]), np.arange(im.shape[1])[::-1]) / 80.).clip(0, 1)
+    edge = np.minimum.outer(np.arange(im.shape[0]) / 170., np.minimum(np.arange(im.shape[1]), np.arange(im.shape[1])[::-1]) / 200.).clip(0, 1)
     own = cv2.remap((cv2.GaussianBlur(cv2.erode(mine, np.ones((9, 9))), (0, 0), 6) * edge).astype(np.float32), X, Y, cv2.INTER_LINEAR, borderValue=0)[..., None]; own = own * own * (3 - 2 * own)
     # everywhere else: the smoothest colours that join what he painted, like a soap film between wires
     h, w2 = 192, 768; cv = cv2.GaussianBlur(np.dstack([L, np.ones_like(mine)]) * mine[..., None], (0, 0), 14); k = cv2.erode(mine, np.ones((15, 15))); s = lambda q: cv2.remap(q.astype(np.float32), cv2.resize(X, (w2, h), interpolation=cv2.INTER_NEAREST), cv2.resize(Y, (w2, h), interpolation=cv2.INTER_NEAREST), cv2.INTER_NEAREST, borderValue=0)
     known = s(k) > .5; val = s(cv[..., :3] / np.maximum(cv[..., 3:], 1e-3))
-    side = np.stack([np.median(L[int(y0):int(y0) + 60][:, np.r_[4:90, -90:-4]].reshape(-1, 3), 0) for y0 in np.linspace(0, im.shape[0] - 61, 12)]); top = L[4:70].reshape(-1, 3).mean(0); e = 90 - (np.arange(h) + .5) / h * 90
+    side = np.stack([np.median(L[int(y0):int(y0) + 60][:, np.r_[4:90, -90:-4]].reshape(-1, 3), 0) for y0 in np.linspace(0, im.shape[0] - 61, 12)]); top = L[4:70].reshape(-1, 3).mean(0); top = top + (side[7] - top) * w.get('blue', 0); e = 90 - (np.arange(h) + .5) / h * 90
     behind = np.stack([np.interp(e, np.linspace(45, 0, 12), side[:, c]) for c in range(3)], -1); behind = behind + (top - behind) * np.clip((e - 40) / 40, 0, 1)[:, None]
     back = np.abs(np.arange(w2) - w2 / 2) > w2 * .36; known[:, back] = True; val[:, back] = behind[:, None]; known[0] = True; val[0] = top
     from scipy.sparse import coo_matrix, identity; from scipy.sparse.linalg import spsolve
@@ -57,7 +57,7 @@ for w in WORLDS:
     base, pic, own, still = painted_sky(w)
     m = g1(lab.mean(1), 40, axis=0); v = np.sqrt(g1(((lab - m[:, None]) ** 2).mean(1), 60, axis=0)); cloud = (lab - m[:, None]) / np.maximum(v, 1e-3)[:, None]
     # photographed clouds only where he painted none; they lean warm where they are light, as his do
-    amp = w['cloud'] * (1 - .8 * np.clip(still * 1.6, 0, 1)); new = base + cloud * amp * np.array([1, .16, .22]); new = new + (cloud[..., :1] * np.array([0, .10, .16]) * amp); new = (new * (1 - own) + pic * own).astype(np.float32); new[..., 0] = np.clip(new[..., 0], 1.5, 97)
+    amp = w['cloud'] * (1 - .8 * np.clip(still * 1.6, 0, 1)); new = base + cloud * amp * np.array([1, .16, .22]); new = new + (cloud[..., :1] * np.array([0, .05, .34 * (w["year"] != "1884")]) * amp); new = (new * (1 - own) + pic * own).astype(np.float32); new[..., 0] = np.clip(new[..., 0], 1.5, 97)
     out = np.clip(cv2.cvtColor(new, cv2.COLOR_LAB2BGR), 0, 1)
     if w['year'] == '1884': out[...] = out.mean(-1, keepdims=True)
     lin = np.where(out <= .04045, out / 12.92, ((out + .055) / 1.055) ** 2.4)           # display colours -> light

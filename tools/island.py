@@ -88,13 +88,14 @@ def carve(p, d):
     x, y, z = p.T
     floor = y - COURT_Y - .05 * noise(p, 1.5, 1)
     court = np.maximum(floor, polygon(x, z, [(-20, WALL_Z - .3), (18, WALL_Z - .3), (18, -76), (-20, -76)]))
-    inside = np.maximum(polygon(x, z, [(-14.0, -36.5), (-13.2, -55), (-9.4, -65), (-3.4, -67.4), (1.4, -67.4), (9.4, -65), (12.9, -54), (13.3, -36.5)]), np.maximum(COURT_Y - y, y - 40))
+    inside = np.maximum(polygon(x, z, [(-14.0, -34.2), (-13.2, -55), (-9.4, -65), (-3.4, -67.4), (1.4, -67.4), (9.4, -65), (12.9, -54), (13.3, -34.2)]), np.maximum(COURT_Y - y, y - 40))
     d = np.maximum(d, -inside); d = np.minimum(d, court)
     n = STAIR['steps']; run = (STAIR['z1'] - STAIR['z0']) / n
     k = np.clip(np.ceil((z - STAIR['z0']) / run), 0, n); step = STAIR['y0'] + (STAIR['y1'] - STAIR['y0']) * k / n
     over = np.maximum(np.maximum(np.abs(x - (STAIR['x0'] + STAIR['x1']) / 2) - (STAIR['x1'] - STAIR['x0']) / 2, step - .3 - y), np.maximum(np.maximum(z - STAIR['z1'] - .2, STAIR['z0'] - .3 - z), y - stair_y(z) - 5.2 - 1.8 * noise(p, 4, 0) - 3.0 * np.clip((x - 14.2) / 3, 0, 1)))
     d = np.maximum(d, -over)
     d = np.maximum(d, -np.maximum(polygon(x, z, TERRACE), np.maximum(TERRACE_Y - .12 - y, y - TERRACE_Y - 5.5)))
+    d = np.maximum(d, -box(p, (-1.05, 2.0, -32.6), (4.6, 2.3, 1.75)))                              # keep the landing clear
     for c, h in OPENINGS: d = np.maximum(d, -box(p, c, h, .05))
     return d
 

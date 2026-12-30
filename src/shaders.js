@@ -62,17 +62,17 @@ void main(){ cut(vW); vec3 n = normalize(vN); vec3 way = max(vWay.xyz, 0.); way 
   o = vec4(plate(air(c, vW)), 1.); }`
 
 export const leafVert = /* glsl */`
-uniform float uTime, uSway; in vec4 aP, aN; in vec4 aA, aB; in float aC; out vec2 vUv; out vec3 vW, vN; out vec4 vA, vB; out vec2 vK;
+uniform float uTime, uSway; in vec4 aP, aN; in vec4 aA, aB; in float aC; out vec2 vUv; out vec3 vW, vN; out vec4 vA, vB; out vec3 vK;
 float r1(float x){ return fract(sin(x * 91.345) * 47453.5453); }
 void main(){ float id = float(gl_InstanceID); vec3 n = aN.xyz; float q = r1(id), q2 = r1(id + 7.3); float s = aP.w;
   vec3 up = normalize(vec3(0, 1, 0) + n * (.10 + .16 * q) + (vec3(q2, r1(id + 3.1), r1(id + 5.7)) - .5) * .30); vec3 out_ = normalize(mix(n, vec3(cos(q * 6.283), 0, sin(q * 6.283)), .45)); vec3 side = normalize(cross(up, out_)); vec3 f = cross(side, up);
   vec2 g = position.xy; float t = g.y + .5; vec3 p = aP.xyz + side * g.x * 1.75 * s * (q2 > .5 ? 1. : -1.) + up * (t * 1.75 - .7) * s + f * (.22 * t * t - .18 * g.x * g.x * 4.) * s;
   float w = p.y * .035; float a = sin(uTime * .55 + p.x * .12 + p.z * .09) + .5 * sin(uTime * 1.3 + p.y * .2 + p.x * .3); p.xz += vec2(.9, .4) * a * w * w * .16 * uSway; p += side * sin(uTime * 2.1 + id) * .02 * t * uSway;
-  vUv = vec2((g.x + .5 + floor(q * 4.)) / 4., t); vW = p; vN = normalize(n + f * .25 + side * g.x * 1.1 * (q2 > .5 ? 1. : -1.)); vA = aA; vB = aB; vK = vec2(aC, aN.w); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`
+  vUv = vec2((g.x + .5 + floor(q * 4.)) / 4., t); vW = p; vN = normalize(n + f * .25 + side * g.x * 1.1 * (q2 > .5 ? 1. : -1.)); vA = aA; vB = aB; vK = vec3(aC, aN.w, r1(id + 11.7)); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`
 export const leafFrag = LIGHT + /* glsl */`
-uniform sampler2D uSpray; uniform float uLs; uniform vec3 uLeaf; in vec2 vUv; in vec3 vW, vN; in vec4 vA, vB; in vec2 vK; out vec4 o;
-void main(){ cut(vW); vec4 t = texture(uSpray, vUv); vec2 ts = vec2(textureSize(uSpray, 0)); vec2 dx = dFdx(vUv) * ts, dy = dFdy(vUv) * ts; float lod = max(0., .5 * log2(max(dot(dx, dx), dot(dy, dy)))); float al = t.a * (1. + lod * .22); al = clamp((al - .42) / max(fwidth(al), .02) + .5, 0., 1.); if (al < .06) discard;
-  vec3 a = t.rgb * t.rgb * uLeaf; vec3 n = normalize(vN); float deep = mix(.16, 1., vK.y) * mix(.55, 1., vUv.y);
+uniform sampler2D uSpray; uniform float uLs; uniform vec3 uLeaf; in vec2 vUv; in vec3 vW, vN; in vec4 vA, vB; in vec3 vK; out vec4 o;
+void main(){ cut(vW); if (length(vW - uCam) < .7 + 1.5 * h12(gl_FragCoord.xy)) discard; vec4 t = texture(uSpray, vUv); vec2 ts = vec2(textureSize(uSpray, 0)); vec2 dx = dFdx(vUv) * ts, dy = dFdy(vUv) * ts; float lod = max(0., .5 * log2(max(dot(dx, dx), dot(dy, dy)))); float al = t.a * (1. + lod * .22); al = clamp((al - .42) / max(fwidth(al), .02) + .5, 0., 1.); if (al < .06) discard;
+  vec3 a = t.rgb * t.rgb * uLeaf * mix(.5, 1.75, vK.z) * mix(vec3(1.25, .95, .7), vec3(.85, 1., 1.05), fract(vK.z * 7.)); vec3 n = normalize(vN); float deep = mix(.14, 1., vK.y) * mix(.28, 1.25, vUv.y * vUv.y);
   vec3 light = skylight(vA * uLs, vB * uLs, vK.x * uLs) * deep; float d = dot(n, uSunDir); light += uSunCol * (max(0., d) * .6 + .10) * sunlit(vW, n * 3., .003) * deep; light += doorlight(vW, n) * .5;
   o = vec4(plate(air(a * light, vW)), al); }`
 export const depthLeafFrag = /* glsl */`precision highp float; uniform sampler2D uSpray; in vec2 vUv; void main(){ if (texture(uSpray, vUv).a < .4) discard; }`
@@ -102,7 +102,7 @@ void main(){ if (dot(uClip.xyz, vW) < uClip.w) discard; vec3 toEye = uCam - vW; 
   if (uHasMirror > .5) { vec4 m = uMirrorM * vec4(vW, 1.); vec2 u = m.xy / m.w; vec2 off = (g * vec2(1.0, 3.2) + rg * vec2(1.2, 1.8)) * mix(1., fade, .6); vec3 s = vec3(0.); float j = h12(gl_FragCoord.xy) - .5; for (int i = 0; i < 9; i++){ float k = (float(i) - 4. + j) / 4.; s += texture(uMirror, u + off + vec2(0., k * (.004 + .020 * (1. - fade)))).rgb; } refl = s / 9.; }
   else { refl = skyLod(rd, 2.); refl = plate(refl) * .75; }
   vec3 deep = irradiance(vec3(0, 1, 0)) * vec3(.012, .020, .024) + uSunCol * .004; deep = plate(deep);
-  vec3 c = mix(deep, refl, F); float lap = vnoise(vec3(p * 1.7, uTime * .45)) ; float foam = smoothstep(.34 + .5 * lap, .05, shore) * smoothstep(.45, .75, vnoise(vec3(p * 5., uTime * .3))) + smoothstep(.012, .05, length(rg)) * .0; c += plate(irradiance(vec3(0, 1, 0)) * .30) * foam;
+  vec3 c = mix(deep, refl, F); float lap = vnoise(vec3(p * 1.7, uTime * .45)) ; float foam = smoothstep(.34 + .5 * lap, .05, shore) * smoothstep(.45, .75, vnoise(vec3(p * 13., uTime * .3))) * smoothstep(.4, .7, vnoise(vec3(p * 2.1, uTime * .2 + 5.))) + smoothstep(.012, .05, length(rg)) * .0; c += plate(irradiance(vec3(0, 1, 0)) * .22) * foam;
   vec3 h = normalize(uSunDir + v); c += plate(uSunCol) * pow(max(dot(n, h), 0.), 900.) * 2. * sunlit(vW, vec3(0, 1, 0), .002);
   float f = 1. - exp(-dist * uFogK); vec3 fc = plate(uFogCol); c = mix(c, fc, f); o = vec4(c, 1.); }`
 export const rippleFrag = /* glsl */`precision highp float; uniform sampler2D uPrev; uniform vec2 uMove; uniform vec4 uDrop[6]; uniform float uN; in vec2 vUv; out vec4 o;
@@ -120,13 +120,16 @@ export const finalFrag = /* glsl */`precision highp float; uniform sampler2D uEy
 float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
 void main(){ vec3 c = texture(uT, vUv).rgb; vec3 b = texture(uB, vUv).rgb; c = mix(c, b, .10) + max(b - .55, 0.) * .22;
-  float ev = clamp(pow(.125 / exp(texture(uEye, vec2(.5)).r), .62), .92, 5.5); c *= mix(1., ev, uOpen);                 // eyes that get used to the dark
+  float ev = clamp(pow(.125 / exp(texture(uEye, vec2(.5)).r), .62), .86, 5.5); c *= mix(1., ev, uOpen);                 // eyes that get used to the dark
   c = c / (1. + max(c - .62, 0.) * .72);                                         // a soft shoulder, so skies keep the painter's colours
-  c = pow(max(c, 0.), vec3(1. / 2.2)); c = mix(c, c * c * (3. - 2. * c), .16);
+  c = pow(max(c, 0.), vec3(1. / 2.2)); c = mix(c, c * c * (3. - 2. * c), .55); c = mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.08);
   if (uPaintMix > 0.) { // the scan, seen through the same lens as the 3D camera, dissolving stroke by stroke
     vec2 r = (vUv * 2. - 1. - uLens.zw) / uLens.xy; vec2 u = vec2(r.x * uPaintLens.x + uPaintLens.z, r.y * uPaintLens.x * uPaintLens.w + uPaintLens.y); vec3 p = texture(uPaint, u).rgb; float in_ = step(0., u.x) * step(u.x, 1.) * step(0., u.y) * step(u.y, 1.);
     float stroke = n2(u * vec2(46., 150.) + n2(u * 9.) * 6.) * .5 + n2(u * vec2(190., 420.)) * .2 + dot(p, vec3(.3)) * .3; float k = smoothstep(-.12, .12, uPaintMix * 1.9 - .45 - stroke - (u.y < .25 ? -.22 + .0 : (u.y - .25) * -.18)); k = uPaintMix >= 1. ? 1. : k; c = mix(c, p, k * in_); }
-  float g = (h(vUv * uRes + fract(uTime) * 91.) - .5); float l = dot(c, vec3(.33)); c += g * uGrain * (1.2 - l); vec2 v = vUv - .5; c *= 1. - dot(v, v) * .42 * (1. - uPaintMix); c = mix(c, vec3(.012, .014, .018), uDip); o = vec4(c * uFade, 1.); }`
+  // grain changes twelve times a second, like film
+  float g = (h(vUv * uRes + floor(uTime * 12.) * 7.31) - .5); float l = dot(c, vec3(.33)); 
+  c += g * uGrain * (1.2 - l);                                                       // more of it in the shadows
+  vec2 v = vUv - .5; c *= 1. - dot(v, v) * .42 * (1. - uPaintMix); c = mix(c, vec3(.012, .014, .018), uDip); o = vec4(c * uFade, 1.); }`
 
 export const figVert = /* glsl */`
 #include <common>
