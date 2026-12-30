@@ -39,7 +39,8 @@ void lay(float layer, vec2 uv, vec2 dx, vec2 dy, float w, int axis){ // one scan
   D += w * (axis == 0 ? vec3(0., t.y, t.x) : axis == 1 ? vec3(t.x, 0., -t.y) : vec3(t.x, t.y, 0.)); }
 void tri(float layer, float m, float metres, vec3 way, vec3 s){ if (m < .02) return; vec3 p = vW / metres, dx = dFdx(p), dy = dFdy(p);
   if (way.x > .02) lay(layer, p.zy, dx.zy, dy.zy, m * way.x, 0); if (way.y > .02) lay(layer, p.xz, dx.xz, dy.xz, m * way.y, 1); if (way.z > .02) lay(layer, p.xy, dx.xy, dy.xy, m * way.z, 2); }
-void main(){ cut(vW); vec3 n = normalize(vN); vec3 way = max(vWay.xyz, 0.); way = pow(way, vec3(3.)); way /= way.x + way.y + way.z + 1e-4; float mat = vWay.w * 2.55;
+void main(){ cut(vW); vec3 n = normalize(vN); vec3 way = max(vWay.xyz, 0.); way = pow(way, vec3(3.)); { vec3 g = abs(normalize(cross(dFdx(vW), dFdy(vW)))); way = way * smoothstep(.12, .45, g) + .02 * g * g * g; }  // never stretch a scan along a face it cannot see
+  way /= way.x + way.y + way.z + 1e-4; float mat = vWay.w * 2.55;
   C = D = vec3(0.); AO = 0.; float built = step(.5, mat), plaster = smoothstep(1.4, 1.6, mat);
   float trod = 0.; float floorish = (1. - built) * smoothstep(.75, .95, n.y) * smoothstep(3.2, 2.2, vW.y) * step(vW.z, -34.);
   if (built > .5) { tri(3., 1. - plaster, 2.2, way, n); tri(4., plaster, 3.1, way, n); }
@@ -60,7 +61,7 @@ void main(){ cut(vW); vec3 n = normalize(vN); vec3 way = max(vWay.xyz, 0.); way 
   else if (built > .5) { float dirt = fbm(vec3(vW.xz * 1.3, vW.y * .35)); a = plaster > .5 ? mix(vec3(.66, .64, .58), vec3(.66, .64, .58) * l * 11., .4) * mix(1., .45, smoothstep(.5, .75, dirt)) : a * .95 * mix(vec3(1.), uTint, .5) * mix(1., .5, smoothstep(.45, .75, dirt)); a *= mix(1., .3, smoothstep(.7 + .3 * dirt, .1, vW.y)); }
   else a *= mix(vec3(.62, .55, .47), vec3(1.05, 1.0, .92), trod);
   vec3 nn = normalize(n + (D - n * dot(D, n)) * (built > .5 ? .8 : .85)); vec3 e = irradiance(nn) / max(irradiance(n), vec3(1e-3)); e = clamp(e, .35, 2.2);
-  vec3 light = skylight(vLa * uLs, vLb * uLs, vMix.w * uLs) * e; float s = max(0., dot(nn, uSunDir)) * smoothstep(-.05, .15, dot(n, uSunDir)); if (s > 0.) light += uSunCol * s * sunlit(vW, n, .0035);
+  vec3 light = max(skylight(vLa * uLs, vLb * uLs, vMix.w * uLs), irradiance(vec3(0., 1., 0.)) * .055) * e; float s = max(0., dot(nn, uSunDir)) * smoothstep(-.05, .15, dot(n, uSunDir)); if (s > 0.) light += uSunCol * s * sunlit(vW, n, .0035);
   light += doorlight(vW, nn); vec3 c = a * light * mix(1., AO, .85);
   float wet = smoothstep(.9, .05, vW.y) * step(vW.z + 200., 500.); vec3 v = normalize(uCam - vW); float f = .04 + .5 * pow(1. - max(dot(nn, v), 0.), 5.); c += wet * f * skyLod(reflect(-v, nn) + vec3(0, .15, 0), 4.) * .8;
   o = vec4(plate(air(c, vW)), 1.); }`
