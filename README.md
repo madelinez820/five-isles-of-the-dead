@@ -7,7 +7,7 @@ Walk across the black water into Arnold Böcklin's *Isle of the Dead*, where eve
 
 Böcklin painted this island five times between 1880 and 1886. The page opens on the 1883 painting. Click it and the brushstrokes come apart into a real place, seen from the spot he painted it from. Then you walk.
 
-- **Three doors, five paintings.** Each door is a live window onto the same island in another version's light. Walk through and you are there.
+- **Three doors, five paintings.** Each door is a live window onto the same island in another version's light. Walk through and you are there. A row of the real paintings shows which one you are in and which you have not found yet.
 - **The fourth painting was burned in the Second World War.** Only a black-and-white photograph is left, so that island is black and white. The water still remembers the colours. Look straight down into it and it lets you in.
 - **Your reflection is the figure in white.** The one in the boat turns to look at you if you come close.
 - **The music is Rachmaninoff's *Isle of the Dead*.** He first knew the painting from a black-and-white print, so in the lost world it thins to an old record.
