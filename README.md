@@ -2,12 +2,11 @@
 
 Walk across the black water into Arnold Böcklin's *Isle of the Dead*, where every tomb door opens on the same island as he painted it in another year.
 
-[![The shrouded figure in the boat turns towards you, with nothing inside the hood](screenshot.png)](recordings/demo/small/into-the-painting-and-past-the-one-in-white.mp4)
-**[▶ Watch the demo](recordings/demo/small/into-the-painting-and-past-the-one-in-white.mp4)** (28 seconds): into the painting, and past the figure in white
+![The shrouded figure in the boat turns towards you, with nothing inside the hood](screenshot.png)
 
-| [![A stone doorway standing alone under a blue sky, with a red island inside it](pictures/up-the-stairs.jpg)](recordings/demo/small/up-the-stairs-to-a-door-in-the-sky.mp4) | [![Looking straight down into blue water, with a hooded figure as your reflection](pictures/through-the-water.jpg)](recordings/demo/small/fall-through-the-water.mp4) |
-|:---:|:---:|
-| **[▶ Up the stairs to a door in the sky](recordings/demo/small/up-the-stairs-to-a-door-in-the-sky.mp4)** (17 seconds) | **[▶ Fall through the water](recordings/demo/small/fall-through-the-water.mp4)** (14 seconds) |
+| ![Brushstrokes of the painting come apart into a real island, and a hooded figure is rowed past](pictures/into-the-painting.webp) | ![Up worn stone steps to a doorway standing alone under a blue sky, and through it to a red island](pictures/up-the-stairs.webp) | ![Looking straight down into blue water at a hooded reflection, then falling through into another painting](pictures/through-the-water.webp) |
+|:---:|:---:|:---:|
+| **Into the painting, past the one in white**<br>[Download the clip](recordings/demo/small/into-the-painting-and-past-the-one-in-white.mp4) | **Up the stairs to a door in the sky**<br>[Download the clip](recordings/demo/small/up-the-stairs-to-a-door-in-the-sky.mp4) | **Through the water**<br>[Download the clip](recordings/demo/small/fall-through-the-water.mp4) |
 
 Böcklin painted this island five times between 1880 and 1886. The page opens on the 1883 painting. Click it and the brushstrokes come apart into a real place, seen from the spot he painted it from. Then you walk.
 
