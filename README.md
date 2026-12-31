@@ -33,14 +33,6 @@ Open the address it prints. The first load is about 97 MB. A proper graphics car
 
 **The colours in the lost world's water** come from drawing the reflection with a coloured version's light and leaving it in colour, while everything above the water loses it.
 
-## What inspired it
-
-- Maddy's idea: walk through the *Isle of the Dead* the way [Dreams of Dalí](https://www.youtube.com/watch?v=F1eLeIocAcU) (The Dalí Museum) lets you drift through a Dalí
-- Arnold Böcklin, *Die Toteninsel*, five versions, 1880 to 1886
-- Sergei Rachmaninoff, *Isle of the Dead*, op. 29 (1909)
-- The door in *The Wizard of Oz* that opens on colour, and Magritte's doors that stand in open air
-
-
 ## Where everything comes from
 
 | What | Source | Licence |
