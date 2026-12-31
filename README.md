@@ -40,20 +40,6 @@ Open the address it prints. The first load is about 97 MB. A proper graphics car
 - Sergei Rachmaninoff, *Isle of the Dead*, op. 29 (1909)
 - The door in *The Wizard of Oz* that opens on colour, and Magritte's doors that stand in open air
 
-## What doesn't work yet
-
-- Nobody has listened to the music. It was transcribed from the score and played by sampled instruments, checked only by measurement. Some instruments are stand-ins, and it loops the opening 48 bars.
-- The recordings here have no sound.
-- It was only tested in Chrome on one Linux computer. On its big graphics card it holds 60 frames a second. On its small built-in one it drops to a softer picture by itself and runs at about 26. Phones and other browsers have not been tried.
-- The boat and the people cast no shadow on the island, and you can walk through the boat.
-- The stone beside the staircase has a ribbed look up close.
-- The island behind the painting is invented. Böcklin only ever showed the front.
-
-## Three ideas to take it further
-
-1. A headset version. The scale of the cypresses is the whole point.
-2. Step into the boat and be rowed in, facing the figure.
-3. A sixth door for the version Böcklin's son Carlo helped paint in 1901, or for the painters who copied it: Dalí, Ernst, Giger.
 
 ## Where everything comes from
 
