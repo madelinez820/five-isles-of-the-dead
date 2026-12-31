@@ -2,8 +2,12 @@
 
 Walk across the black water into Arnold Böcklin's *Isle of the Dead*, where every tomb door opens on the same island as he painted it in another year.
 
-[![The shrouded figure in the boat turns towards you, with nothing inside the hood](screenshot.png)](recordings/demo/through-the-door-into-the-lost-painting.mp4)
-**[▶ Watch the demo](recordings/demo/through-the-door-into-the-lost-painting.mp4)** (12 seconds)
+[![The shrouded figure in the boat turns towards you, with nothing inside the hood](screenshot.png)](recordings/demo/into-the-painting-and-past-the-one-in-white.mp4)
+**[▶ Watch the demo](recordings/demo/into-the-painting-and-past-the-one-in-white.mp4)** (28 seconds): into the painting, and past the figure in white
+
+| [![A stone doorway standing alone under a blue sky, with a red island inside it](pictures/up-the-stairs.jpg)](recordings/demo/up-the-stairs-to-a-door-in-the-sky.mp4) | [![Looking straight down into blue water, with a hooded figure as your reflection](pictures/through-the-water.jpg)](recordings/demo/fall-through-the-water.mp4) |
+|:---:|:---:|
+| **[▶ Up the stairs to a door in the sky](recordings/demo/up-the-stairs-to-a-door-in-the-sky.mp4)** (17 seconds) | **[▶ Fall through the water](recordings/demo/fall-through-the-water.mp4)** (14 seconds) |
 
 Böcklin painted this island five times between 1880 and 1886. The page opens on the 1883 painting. Click it and the brushstrokes come apart into a real place, seen from the spot he painted it from. Then you walk.
 
